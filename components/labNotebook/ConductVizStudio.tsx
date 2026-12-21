@@ -181,7 +181,7 @@ export function ConductVizStudio({ initialTab = 'charts' }: ConductVizStudioProp
 
   const openBundleInLabNotebook = (figs: NotebookFigure[]) => {
     queueConductVizBundleForLabNotebook(figs);
-    window.location.href = '/lab-notebook?importConductViz=1';
+    window.location.href = '/notebook?importConductViz=1';
   };
 
   return (

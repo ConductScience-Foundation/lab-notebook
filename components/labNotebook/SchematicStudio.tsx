@@ -456,7 +456,7 @@ export function SchematicStudio({
       setNotice('Saved vector schematic to your manuscript.');
     } else {
       queueSchematicForLabNotebook(scene, credits.legendSentence);
-      window.location.href = '/lab-notebook?importSchematic=1';
+      window.location.href = '/notebook?importSchematic=1';
     }
   };
 

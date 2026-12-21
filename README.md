@@ -42,10 +42,10 @@ Run it locally on your own laptop or lab server with local JSON files and your o
 | --- | --- | --- |
 | **Papers & Grant Proposals** | 6-section IMRaD and Proposal editor, STROBE / PRISMA / ARRIVE 2.0 / CONSORT / TRIPOD+AI checklists, Word `.docx`, LaTeX `.tex`, Markdown `.md`, `.bib`, and `.ris` export | Same editor in the browser with zero setup |
 | **Figures & Assay Tables** | Publication SVGs and 600-DPI PNGs (Raincloud, Forest, ROC, Kaplan-Meier, PRISMA, Scatter, schematics), Table 1 cohort summary, typed assay/materials/entity tables, EthoVision / ANY-maze / DeepLabCut CSV importer | Same figure and table tools with cloud dataset storage |
-| **Storage & Audit Trail** | Local `.labnotebook/` JSON folder, section and word diff history, SHA-256 revision seals, portable `.labitem.zip` archives | Managed Postgres storage, co-author email invites, role permissions, collaborator witnessing, hardware Box QR lab leases |
+| **Storage & Audit Trail** | Local `.notebook/` JSON folder, section and word diff history, SHA-256 revision seals, portable `.labitem.zip` archives | Managed Postgres storage, co-author email invites, role permissions, collaborator witnessing, hardware Box QR lab leases |
 | **AI Writing & Journal Rules** | Use your own `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, or local `Ollama` server with built-in journal formatting rules | Hosted ConductScience Journal Writer across 36,651 indexed journals (keeps numbers, equations, and citations intact) |
 | **Literature & Funding** | Public Crossref, Europe PMC, and Grants.gov lookup | ConductScience Library citing sentences (supporting vs. contradicting quotes, retractions, clinical trials, patents, FDA filings) + daily Grants.gov and SAM.gov calls |
-| **CLI & Agent MCP Server** | Zero-dependency `lab-notebook` CLI (`pack`, `verify`, `inspect`) and `lab-notebook-mcp` stdio JSON-RPC server | Cloud Inbox (`add/1` and `.labitem.zip`) + free direct submission to ConductScience Journal and JAMSA |
+| **CLI & Agent MCP Server** | Zero-dependency `notebook` (`lab-notebook`) CLI (`pack`, `verify`, `inspect`) and `notebook-mcp` stdio JSON-RPC server | Cloud Inbox (`add/1` and `.labitem.zip`) + free direct submission to ConductScience Journal and JAMSA |
 
 Hosted cloud workspace: https://conductscience.org/notebook
 
@@ -63,7 +63,7 @@ npm install --legacy-peer-deps
 npm run dev
 ```
 
-Open `http://127.0.0.1:3000/notebook`. Drafts save locally under `.labnotebook/documents/` with no external account required.
+Open `http://127.0.0.1:3000/notebook`. Drafts save locally under `.notebook/documents/` with no external account required (legacy `/lab-notebook` URLs redirect automatically to `/notebook`).
 
 ### 2. Run with Docker Compose (1 Command)
 

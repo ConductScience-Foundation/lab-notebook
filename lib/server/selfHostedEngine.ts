@@ -10,7 +10,14 @@ export interface StoredLocalDocRecord {
 }
 
 function vaultDir(): string {
-  const dir = path.resolve(process.cwd(), process.env.LAB_NOTEBOOK_DATA_DIR || '.labnotebook', 'documents');
+  const configured = process.env.NOTEBOOK_DATA_DIR || process.env.LAB_NOTEBOOK_DATA_DIR;
+  const legacyDir = path.resolve(process.cwd(), '.labnotebook');
+  const rootDir = configured
+    ? path.resolve(process.cwd(), configured)
+    : fs.existsSync(legacyDir)
+      ? legacyDir
+      : path.resolve(process.cwd(), '.notebook');
+  const dir = path.join(rootDir, 'documents');
   fs.mkdirSync(dir, { recursive: true });
   return dir;
 }

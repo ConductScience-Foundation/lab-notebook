@@ -65,7 +65,7 @@ export default function MigrateBehavioralClient() {
       banner: `Imported ${result.formatLabel} export (${result.fileName}) into Table 1, Figure Studio, and draft sections.`,
       createdAt: new Date().toISOString(),
     });
-    router.push(`/lab-notebook?${OPEN_ENTRY}=${encodeURIComponent(doc.id)}&doc=${encodeURIComponent(doc.id)}`);
+    router.push(`/notebook?${OPEN_ENTRY}=${encodeURIComponent(doc.id)}&doc=${encodeURIComponent(doc.id)}`);
   };
 
   return (
@@ -82,7 +82,7 @@ export default function MigrateBehavioralClient() {
               </p>
             </div>
             <Link
-              href="/lab-notebook"
+              href="/notebook"
               className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#1E42A8] hover:underline"
             >
               <span>Return to Lab Notebook</span>

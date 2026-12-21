@@ -1,17 +1,20 @@
-# ConductScience Lab Notebook v1 Specification
+# ConductScience Notebook v1 Specification
 
-- **Version:** `1.0.0`
+- **Version:** `1.1.0`
 - **Date:** `2026-12-21`
+- **Canonical Route:** `https://conductscience.org/notebook` (permanent `308` redirect from legacy `/lab-notebook`)
 - **License:** `Apache-2.0` (open-source core) + hosted cloud (`https://conductscience.org/notebook`)
 - **Open-Source Repository:** https://github.com/ConductScience-Foundation/lab-notebook
-- **Design Authority:** `DESIGN.md` (`1.2.0`), ConductScience Family Style Guide (`1.1.0`)
+- **Design Authority:** `DESIGN.md` (`1.3.1`), ConductScience Family Style Guide (`1.1.0`)
 - **Contract Authority:** `contracts/lab-notebook/` (`format-1.lock.json`)
 
 ---
 
-## 1. Purpose and Scope
+## 1. Purpose and Canonical Naming
 
-`@conductscience/lab-notebook` (`v0.1.1`) ships a 6-section manuscript and grant proposal studio, a browser statistical compiler with 13 figure types, structured tables, and behavioral CSV import. It also includes Web Crypto Ed25519 + SHA-256 seal primitives (`lib/labNotebook/cryptoSeal.ts`) and zero-dependency `.labitem.zip` CLI and MCP binaries.
+**ConductScience Notebook** lives canonically at `/notebook` (`https://conductscience.org/notebook`, `/notebook/add`, `/notebook/migrate`, `/notebook/inventory/<CODE>`) and exposes `/api/notebook/*` HTTP endpoints and the `notebook` CLI command. Legacy `/lab-notebook` URLs issue permanent `308` redirects to `/notebook`, while `/api/lab-notebook/*`, the `lab-notebook` CLI alias, and locked `format-1` JSON Schema constants (`conductscience.lab-notebook.*/1` and `.labitem.zip`) remain supported so `format-1.lock.json` SHA-256 digests and external senders never break.
+
+Version `0.1.x` ships a 6-section manuscript and grant proposal studio, a browser statistical compiler with 13 figure types, structured tables, and behavioral CSV import. It also includes Web Crypto Ed25519 + SHA-256 seal primitives (`lib/labNotebook/cryptoSeal.ts`) and zero-dependency `.labitem.zip` CLI and MCP binaries.
 
 To replace eLabFTW, Chemotion, openBIS, RSpace, or Benchling as a daily Electronic Lab Notebook (ELN), v1.0 adds seven bench systems built on `contracts/lab-notebook/`:
 
@@ -23,7 +26,7 @@ To replace eLabFTW, Chemotion, openBIS, RSpace, or Benchling as a daily Electron
 6. **Bidirectional `.eln` Consortium archive (`application/vnd.eln+zip` / RO-Crate 1.1) support** for direct migration from eLabFTW, Chemotion, RSpace, Kadi4Mat, and Benchling.
 7. **Lazy-loaded molecular biology and chemistry blocks** for plasmid maps, `.ab1` Sanger traces, 2D chemical structures, and reaction stoichiometry tables.
 
-This document specifies the on-disk vault, SQL index, HTTP and CLI/MCP interfaces, three-column quiet UI rules, open-core boundary, and six-phase release plan.
+This document specifies the on-disk vault, SQL index, `/api/notebook/*` and `notebook` CLI/MCP interfaces, three-column quiet UI rules, open-core boundary, and six-phase release plan.
 
 ---
 
@@ -31,12 +34,14 @@ This document specifies the on-disk vault, SQL index, HTTP and CLI/MCP interface
 
 Research teams reject opaque database blobs that trap records if a server container breaks. Unindexed folders alone cannot run sub-second lab search, enforce freezer slot locks, or manage witness queues.
 
-Lab Notebook v1.0 combines both models. Plain files on disk hold the canonical signed records, while an embedded SQLite database (or PostgreSQL in multi-node deployments) indexes search, permissions, witness queues, and freezer slots.
+ConductScience Notebook v1.0 combines both models. Plain files on disk hold the canonical signed records, while an embedded SQLite database (or PostgreSQL in multi-node deployments) indexes search, permissions, witness queues, and freezer slots.
 
 ### 2.1 On-Disk Vault Layout
 
+`NOTEBOOK_DATA_DIR` defaults to `.notebook/` (automatically reading an existing legacy `.labnotebook/` directory if present):
+
 ```text
-.labnotebook/
+.notebook/
   projects/
     <project-slug>/
       project.json                         # Project metadata, witness policy, retention settings
@@ -61,7 +66,7 @@ Lab Notebook v1.0 combines both models. Plain files on disk hold the canonical s
     <first-2-hex>/
       <sha256-64-hex>                      # Immutable raw files (TIFF, PNG, PDF, CSV, AB1, GB, MOL)
   .research/
-    lab-notebook/
+    lab-notebook/                          # Path preserved from locked format-1 contract vectors
       keys.json                            # conductscience.lab-notebook.keys/1 (public signing keys)
       manifests/
         <entry-ulid>/
@@ -74,7 +79,7 @@ Lab Notebook v1.0 combines both models. Plain files on disk hold the canonical s
     index.sqlite                           # Rebuildable relational + FTS5 index + user/session/RBAC tables
 ```
 
-**Index Recovery:** Running `lab-notebook reindex` scans `projects/`, `registry/`, `blobs/`, and `.research/lab-notebook/`. It verifies every SHA-256 digest and seal chain, then rebuilds `index.sqlite` from disk.
+**Index Recovery:** Running `notebook reindex` scans `projects/`, `registry/`, `blobs/`, and `.research/lab-notebook/`. It verifies every SHA-256 digest and seal chain, then rebuilds `index.sqlite` from disk.
 
 ### 2.2 Relational Index Schema
 
@@ -104,7 +109,7 @@ Lab Notebook v1.0 combines both models. Plain files on disk hold the canonical s
 ### 3.1 Entries, Protocols, and Papers
 
 1. **Daily Experiment Entry (`conductscience.lab-notebook.entry/1`)**:
-   - Each bench run creates a ULID-identified entry with `workDate` (`YYYY-MM-DD`), `title`, `author`, `template`, and `tags`.
+   - Each bench run creates a ULID-identified entry at `/notebook/entries/<id>` with `workDate` (`YYYY-MM-DD`), `title`, `author`, `template`, and `tags`.
    - `entry.md` stores CommonMark prose alongside fenced typed blocks (`lab-notebook-materials`, `lab-notebook-protocol-run`, `lab-notebook-table`, `lab-notebook-sequence`, `lab-notebook-reaction`, and `lab-notebook-plate`).
 2. **Runnable Protocol Templates (`conductscience.lab-notebook.protocol/1`)**:
    - A protocol defines numbered steps (`stepNumber`, `instruction`, `durationSeconds`, `warning`), scalable reagent lines (`baseAmount`, `unit`, `scalable`), and expected result tables.
@@ -117,7 +122,7 @@ Lab Notebook v1.0 combines both models. Plain files on disk hold the canonical s
 
 ### 3.2 Binary File Vault
 
-1. **Streaming Content-Addressed Store (`POST /api/lab-notebook/blobs`)**:
+1. **Streaming Content-Addressed Store (`POST /api/notebook/blobs`)**:
    - Streams uploads to a temporary file while computing SHA-256, verifies `X-Content-SHA256` when supplied, and moves the file atomically to `blobs/<sha2>/<sha256>` (or an S3 bucket when `S3_BUCKET` is set).
    - Identical files across revisions store one physical copy. Deleting an attachment in a draft removes only the link; blobs referenced by signed manifests are never deleted.
 2. **Inline Local File Viewers**:
@@ -129,7 +134,7 @@ Lab Notebook v1.0 combines both models. Plain files on disk hold the canonical s
 ### 3.3 Accounts, Roles, and Witnessing
 
 1. **Self-Hosted Auth and OIDC**:
-   - When `LAB_NOTEBOOK_AUTH_MODE=required`, an empty `users` table prompts `/notebook/setup` to create the initial `Admin / PI` account (`crypto.scrypt` password hash with 16-byte random salt and HTTP-only `SameSite=Lax` cookie).
+   - When `NOTEBOOK_AUTH_MODE=required`, an empty `users` table prompts `/notebook/setup` to create the initial `Admin / PI` account (`crypto.scrypt` password hash with 16-byte random salt and HTTP-only `SameSite=Lax` cookie).
    - Setting `OIDC_ISSUER_URL`, `OIDC_CLIENT_ID`, and `OIDC_CLIENT_SECRET` enables OpenID Connect login (Keycloak, Okta, Microsoft Entra, or Google Workspace).
    - Hosted `https://conductscience.org/notebook` uses ConductScience SSO (`auth.conductscience.com`).
 2. **Immutability and Two-Person Witnessing**:
@@ -142,7 +147,7 @@ Lab Notebook v1.0 combines both models. Plain files on disk hold the canonical s
 
 1. **Zero-Leakage Timestamp Query (`lib/labNotebook/rfc3161.ts`)**:
    - Takes only the 32-byte SHA-256 `sealHash` of the canonical `seal/1` line.
-   - Encodes an ASN.1 DER `TimeStampReq` (`version = 1`, `id-sha256` imprint, 64-bit random `nonce`, `certReq = TRUE`) and `POST`s `application/timestamp-query` to `LAB_NOTEBOOK_TSA_URL` (`https://freetsa.org/tsr` by default, or DFN, Sectigo, or DigiCert). No prose, author names, or filenames leave the server.
+   - Encodes an ASN.1 DER `TimeStampReq` (`version = 1`, `id-sha256` imprint, 64-bit random `nonce`, `certReq = TRUE`) and `POST`s `application/timestamp-query` to `NOTEBOOK_TSA_URL` (`https://freetsa.org/tsr` by default, or DFN, Sectigo, or DigiCert). No prose, author names, or filenames leave the server.
 2. **Verification and Offline Queue**:
    - Parses the DER `TimeStampResp`, checks `PKIStatus` (`0` or `1`), confirms imprint and nonce equality, and verifies the CMS `SignedData` certificate chain against `contracts/lab-notebook/tsa-roots.pem`.
    - Appends one canonical `conductscience.lab-notebook.timestamp/1` JSON line containing the base64url DER `token` to `.research/lab-notebook/timestamps/<chain>.jsonl`. If the host is offline at signing time, a background queue stamps the seal once network access returns.
@@ -170,7 +175,7 @@ Lab Notebook v1.0 combines both models. Plain files on disk hold the canonical s
 
 ### 3.7 Sequences and Chemical Reactions
 
-Both domain blocks load via `next/dynamic` (`ssr: false`) only when inserted, adding `0 KB` to the default editor bundle:
+Both domain blocks load via `next/dynamic` (`ssr: false`) only when inserted, adding `0 KB` to the default `/notebook` bundle:
 
 1. **Sequence and Plasmid Block (`components/labNotebook/SequenceBlock.tsx`)**:
    - Parses FASTA, GenBank (`.gb`/`.gbk`), SnapGene (`.dna`), and ABIF (`.ab1` chromatograms).
@@ -183,18 +188,18 @@ Both domain blocks load via `next/dynamic` (`ssr: false`) only when inserted, ad
 
 ## 4. Workspace Layout and UI Rules
 
-Adding seven wet-lab systems fails if the interface turns into a crowded cockpit. Every view follows `DESIGN.md` (`1.2.0`) and five layout rules that keep bench work calm and readable.
+Adding seven wet-lab systems fails if `/notebook` turns into a crowded cockpit. Every view follows `DESIGN.md` (`1.3.1`) and five layout rules that keep bench work calm and readable.
 
 ### 4.1 Three-Column Layout Limit
 
 Many ELNs fail on `13"` and `14"` lab laptops by stacking an icon rail, project tree, entry list, editor, and inspector into four or five columns, crushing the writing canvas below `500px`.
 
-Lab Notebook renders **at most three columns at `>= 1024px`**:
+ConductScience Notebook renders **at most three columns at `>= 1024px`**:
 - **Left Rail (`248px`, Alabaster `#FAFAFA`, `1px solid #ECEEF2` right border)**: holds a 4-segment mode bar (`Entries | Protocols | Inventory | Papers`), `Ctrl+K` search, and the active mode's list inside the same rail:
-  - **`Entries`**: `+ New entry`, project/tag `<select>`, chronological list (`This week`, `Earlier`) with short dates and `Signed`/`Witnessed` checks, plus `All entries ledger` to open a full-width searchable table.
-  - **`Protocols`**: `+ New protocol` and categorized SOP templates.
-  - **`Inventory`**: location tree (`All items`, `Freezer 1 (-80°C)`, `Freezer 2 (-20°C)`, `Bench`, `Equipment`).
-  - **`Papers`**: manuscript sections, figures, tables, readiness meter, and `Exports & preprints`.
+  - **`Entries`** (`/notebook` or `/notebook/entries`): `+ New entry`, project/tag `<select>`, chronological list (`This week`, `Earlier`) with short dates and `Signed`/`Witnessed` checks, plus `All entries ledger` to open a full-width searchable table.
+  - **`Protocols`** (`/notebook/protocols`): `+ New protocol` and categorized SOP templates.
+  - **`Inventory`** (`/notebook/inventory`): location tree (`All items`, `Freezer 1 (-80°C)`, `Freezer 2 (-20°C)`, `Bench`, `Equipment`).
+  - **`Papers`** (`/notebook/papers` or `/notebook/<docId>`): manuscript sections, figures, tables, readiness meter, and `Exports & preprints`.
 - **Center Sheet (`flex: 1`, `min-width: 680px`, Gallery Paper `#FFFFFF`)**: one clean document or hairline data table (`65ch` prose width; data tables, plate maps, plasmid maps, and stoichiometry grids expand up to `880px`).
 - **Right Drawer (`380px to 440px`, closed until opened)**: shows one focused panel (`Verify proof`, `Witness request`, `Cryobox & lineage`, `Insert from entries`, `Find papers`, or `AI Assistant`).
 
@@ -226,8 +231,8 @@ Lab Notebook renders **at most three columns at `>= 1024px`**:
 ### 4.2 Zero-Login Local Start
 
 Account gates before the first keystroke block evaluation.
-- On `https://conductscience.org/notebook` (guest session) and local single-user runs (`npm run dev` or `LAB_NOTEBOOK_AUTH_MODE=local-optional`), the studio opens straight into a live Entry or Paper with no sign-in wall.
-- Sign-in is requested only when identity is required: clicking **`Sign entry`**, **`Request witness`**, or **`Share`**, or when an admin sets `LAB_NOTEBOOK_AUTH_MODE=required` on a shared lab server.
+- On `https://conductscience.org/notebook` (guest session) and local single-user runs (`npm run dev` or `NOTEBOOK_AUTH_MODE=local-optional`), the studio opens straight into `/notebook` with no sign-in wall.
+- Sign-in is requested only when identity is required: clicking **`Sign entry`**, **`Request witness`**, or **`Share`**, or when an admin sets `NOTEBOOK_AUTH_MODE=required` on a shared lab server.
 
 ### 4.3 Borderless Blocks and Read Lock
 
@@ -251,7 +256,7 @@ The UI distinguishes verified bench records, legacy imports, and AI drafts:
 
 ### 4.5 Inventory and Cryobox Drawer
 
-- **Center Sheet**: displays one filter bar (`Search code, name, lot, RRID, or CAS...`, segmented type filter, and `+ Register item`). Below it sits a borderless `1px` hairline-ruled table showing `tabular-nums` stock, expiry, and location (`Freezer 2 · Box B4 · C7`).
+- **Center Sheet (`/notebook/inventory`)**: displays one filter bar (`Search code, name, lot, RRID, or CAS...`, segmented type filter, and `+ Register item`). Below it sits a borderless `1px` hairline-ruled table showing `tabular-nums` stock, expiry, and location (`Freezer 2 · Box B4 · C7`).
 - **Right Drawer (`420px` on item or box selection)**:
   - **Box Grid**: interactive SVG `9x9` or `10x10` cryobox (`A1..I9`) with Indigo (`#4F46E5`) occupied-well dots and 1-click `Place tube here`.
   - **Lineage**: top-to-bottom SVG graph (`MICE-0042 -> SAMP-0119 -> SAMP-0120`) and every signed entry mentioning `@SAMP-0120`.
@@ -275,39 +280,43 @@ The UI distinguishes verified bench records, legacy imports, and AI drafts:
 
 ### 5.1 HTTP Routes
 
-- `POST /api/lab-notebook/auth/setup` | `login` | `logout` | `oidc/callback`
-- `GET/POST /api/lab-notebook/entries` & `GET/PUT /api/lab-notebook/entries/[id]` (returns `409` if version is signed)
-- `POST /api/lab-notebook/entries/[id]/sign` (validates `manifest/1` and `seal/1`, stamps RFC 3161 TSA, locks version)
-- `POST /api/lab-notebook/entries/[id]/witness` (enforces `witness_user_id != author_id`, appends `witness` seal)
-- `POST /api/lab-notebook/entries/[id]/amend` (requires `reason`, creates `v(N+1)` draft with `amends` pointer)
-- `POST /api/lab-notebook/blobs` & `GET /api/lab-notebook/blobs/[sha256]` (content-addressed blob store)
-- `GET/POST /api/lab-notebook/protocols` & `POST /api/lab-notebook/protocols/[id]/instantiate`
-- `GET/POST /api/lab-notebook/registry/entities`, `GET /api/lab-notebook/registry/entities/[code]/lineage`, `GET/POST /api/lab-notebook/registry/boxes`
-- `POST /api/lab-notebook/archive/export-eln` & `POST /api/lab-notebook/archive/import-eln`
+Canonical endpoints mount under `/api/notebook/*` (with `/api/lab-notebook/*` preserved as an internal rewrite alias for backward compatibility):
+
+- `POST /api/notebook/auth/setup` | `login` | `logout` | `oidc/callback`
+- `GET/POST /api/notebook/entries` & `GET/PUT /api/notebook/entries/[id]` (returns `409` if version is signed)
+- `POST /api/notebook/entries/[id]/sign` (validates `manifest/1` and `seal/1`, stamps RFC 3161 TSA, locks version)
+- `POST /api/notebook/entries/[id]/witness` (enforces `witness_user_id != author_id`, appends `witness` seal)
+- `POST /api/notebook/entries/[id]/amend` (requires `reason`, creates `v(N+1)` draft with `amends` pointer)
+- `POST /api/notebook/blobs` & `GET /api/notebook/blobs/[sha256]` (content-addressed blob store)
+- `GET/POST /api/notebook/protocols` & `POST /api/notebook/protocols/[id]/instantiate`
+- `GET/POST /api/notebook/registry/entities`, `GET /api/notebook/registry/entities/[code]/lineage`, `GET/POST /api/notebook/registry/boxes`
+- `POST /api/notebook/archive/export-eln` & `POST /api/notebook/archive/import-eln`
 
 ### 5.2 Command-Line Interface
 
+`package.json` exposes `notebook` as the primary CLI command (keeping `lab-notebook` as an alias):
+
 ```bash
 # Vault initialization and SQLite index recovery
-lab-notebook init [dir]
-lab-notebook reindex [dir]
+notebook init [dir]
+notebook reindex [dir]
 
 # Entries, Ed25519 signing, witnessing, and RFC 3161 timestamping
-lab-notebook entry new --title "Patch-Clamp Run 14" --protocol patch-clamp-v2
-lab-notebook entry sign <entry-id> --key ~/.labnotebook/ed25519.pem --tsa https://freetsa.org/tsr
-lab-notebook entry witness <entry-id> --key ~/.labnotebook/witness.pem
-lab-notebook verify <path-to-vault | archive.eln | bundle.labitem.zip>
+notebook entry new --title "Patch-Clamp Run 14" --protocol patch-clamp-v2
+notebook entry sign <entry-id> --key ~/.notebook/ed25519.pem --tsa https://freetsa.org/tsr
+notebook entry witness <entry-id> --key ~/.notebook/witness.pem
+notebook verify <path-to-vault | archive.eln | bundle.labitem.zip>
 
 # Open .eln (RO-Crate 1.1) interchange and competitor migration
-lab-notebook export-eln --project neuro-lab --out neuro-lab-2026.eln
-lab-notebook import-eln <elabftw-export.eln | benchling-export.zip>
+notebook export-eln --project neuro-lab --out neuro-lab-2026.eln
+notebook import-eln <elabftw-export.eln | benchling-export.zip>
 ```
 
 ### 5.3 Local MCP Tools
 
-`bin/lab-notebook-mcp.mjs` exposes deterministic JSON-RPC 2.0 stdio tools for local coding and research agents:
+`notebook-mcp` (`bin/lab-notebook-mcp.mjs`) exposes deterministic JSON-RPC 2.0 stdio tools for local coding and research agents:
 - **Read tools (on by default):** `entries_search`, `entries_get`, `protocols_list`, `registry_lookup`, `registry_lineage`, `freezer_find_slot`, `verify_record`.
-- **Draft write tools (`LAB_NOTEBOOK_MCP_ALLOW_WRITE=1`):** `entries_create_draft`, `entries_append_table`, `protocols_instantiate`, `registry_register_draft`, `manuscript_promote_entries`.
+- **Draft write tools (`NOTEBOOK_MCP_ALLOW_WRITE=1`):** `entries_create_draft`, `entries_append_table`, `protocols_instantiate`, `registry_register_draft`, `manuscript_promote_entries`.
 - **Signing boundary:** The MCP server never exposes `entry_sign` or `entry_witness`. Legal attestations require an authenticated human action in the UI or local CLI passphrase confirmation.
 
 ---
@@ -329,8 +338,8 @@ Limiting self-hosted seats or blocking `.eln` export stalls adoption in academic
 | **Instrument & App Auto-Ingestion** | Manual file drop, `.labitem.zip`, localhost MCP | Automatic cloud Inbox sync from ConductVision, Conductor OS, ConductColony, and Box QR hardware leases |
 
 Surface links:
+- Canonical hosted workspace: https://conductscience.org/notebook
 - Open-source repository: https://github.com/ConductScience-Foundation/lab-notebook
-- Hosted cloud workspace: https://conductscience.org/notebook
 - Dataset DOI repository: https://conductscience.org/data
 
 ---
@@ -340,14 +349,14 @@ Surface links:
 Each phase ships with unit and integration tests, passes Ubuntu and Windows CI, and passes multi-viewport Chromium layout audits:
 
 1. **Phase 1: Folder + SQLite Storage, Entries Mode & Protocols (`v0.2.0`)**
-   - Ship canonical `entry/1` disk storage, SQLite FTS5 index, `lab-notebook reindex`, the 4-mode left rail (`Entries | Protocols | Inventory | Papers`), slash-command block menu, `protocol/1` runner with scaled reagents and timers, and `Add to paper` (`derivedFrom` links).
+   - Ship canonical `entry/1` disk storage under `.notebook/`, SQLite FTS5 index, `notebook reindex`, the 4-mode left rail (`Entries | Protocols | Inventory | Papers`), slash-command block menu, `protocol/1` runner with scaled reagents and timers, and `Add to paper` (`derivedFrom` links).
 2. **Phase 2: Content-Addressed Blob Vault & Inline Viewers (`v0.3.0`)**
-   - Ship streaming SHA-256 `blobs/<sha2>/<sha256>` (local disk + optional S3) and inline viewers for `.tiff` images, PDFs, `96`/`384`-well plate CSVs, and `.ab1` chromatograms.
+   - Ship streaming SHA-256 `blobs/<sha2>/<sha256>` (local disk + optional S3) at `/api/notebook/blobs` and inline viewers for `.tiff` images, PDFs, `96`/`384`-well plate CSVs, and `.ab1` chromatograms.
 3. **Phase 3: Multi-User Auth, Roles, Witnessing & RFC 3161 Timestamps (`v0.4.0`)**
-   - Ship local scrypt + OIDC login, 4 project roles, `409 ENTRY_VERSION_LOCKED` immutability, two-person `Witness` queue, `Amend (v2)`, ASN.1 DER RFC 3161 TSA client (`timestamp/1`), and the `Verify proof` drawer + CLI verifier.
+   - Ship local scrypt + OIDC login at `/notebook/setup`, 4 project roles, `409 ENTRY_VERSION_LOCKED` immutability, two-person `Witness` queue, `Amend (v2)`, ASN.1 DER RFC 3161 TSA client (`timestamp/1`), and the `Verify proof` drawer + CLI verifier.
 4. **Phase 4: Lab Inventory, Sample Lineage & Cryobox QR Labels (`v0.5.0`)**
-   - Ship `registry_entities`, `entity_lineage`, `storage_boxes`/`storage_slots`, cross-entry `@CODE` autocomplete and stock deductions, interactive SVG cryobox picker, mobile QR freezer route, and SVG/PDF label sheets.
+   - Ship `/notebook/inventory`, `registry_entities`, `entity_lineage`, `storage_boxes`/`storage_slots`, cross-entry `@CODE` autocomplete and stock deductions, interactive SVG cryobox picker, mobile QR freezer route (`/notebook/inventory/<CODE>`), and SVG/PDF label sheets.
 5. **Phase 5: Bidirectional `.eln` (RO-Crate 1.1) & Competitor Importers (`v0.6.0`)**
-   - Ship lossless `.eln` export and import (`eLabFTW`, `Chemotion`, `Kadi4Mat`, `RSpace`) plus Benchling ZIP migration in the UI and `bin/lab-notebook.mjs`.
+   - Ship lossless `.eln` export and import (`eLabFTW`, `Chemotion`, `Kadi4Mat`, `RSpace`) plus Benchling ZIP migration in `/notebook` and `notebook import-eln`.
 6. **Phase 6: Lazy-Loaded Sequences (`SeqBlock`) & Chemistry (`ChemBlock`) (`v1.0.0`)**
    - Ship dynamic-imported plasmid/sequence maps with virtual restriction digests and 2D chemical reaction structures with live stoichiometry tables.

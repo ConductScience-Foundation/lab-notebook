@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use ConductScience Lab Notebook or the .labitem.zip format in your research, please cite it using the metadata below."
 type: software
 title: "ConductScience Lab Notebook: Open-Source Scientific Manuscript Studio, Publication Figures, Structured Assay Tables, and Verifiable .labitem.zip Archives"
-version: 0.1.1
+version: 0.1.2
 date-released: 2026-12-21
 license: Apache-2.0
 url: "https://conductscience.org/notebook"
