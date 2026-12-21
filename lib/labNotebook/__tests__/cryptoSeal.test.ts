@@ -1,4 +1,4 @@
-import { webcrypto } from 'node:crypto';
+﻿import { webcrypto } from 'node:crypto';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   CanonicalJsonError,
@@ -157,7 +157,7 @@ describe('cryptoSeal (RFC 8785 canonical JSON, SHA-256 manifest, chained seals, 
     if ((await isEd25519Supported()) && seal1.signature) {
       const badSigSeal = {
         ...seal1,
-        signature: `${seal1.signature.slice(0, -2)}AA`,
+        signature: `${seal1.signature.slice(0, -2)}${seal1.signature.endsWith('AA') ? 'BB' : 'AA'}`,
       };
       const forged = await verifySealChain([badSigSeal]);
       expect(forged.valid).toBe(false);
