@@ -17,18 +17,18 @@ export const WRITER_ENGINE_OPTIONS: Array<{
   },
   {
     id: 'vllm-lora',
-    label: 'ConductScience Writer v2 (GPU LoRA)',
-    hint: 'Trained across 7 clinical and biomedical journal families with 100% numeric locking.',
+    label: 'ConductScience Journal Writer',
+    hint: 'Formats sections for your target journal while keeping every number, equation, and citation intact.',
   },
   {
     id: 'anthropic',
     label: 'Claude Sonnet 4 (Anthropic)',
-    hint: 'Routes directly to Anthropic Claude Sonnet 4 with Journal Style DNA.',
+    hint: 'Drafts and revises with Claude Sonnet 4 using your target journal rules.',
   },
   {
     id: 'openai',
     label: 'GPT-4.1 (OpenAI)',
-    hint: 'Routes directly to OpenAI GPT-4.1 with Journal Style DNA.',
+    hint: 'Drafts and revises with GPT-4.1 using your target journal rules.',
   },
 ];
 
@@ -134,17 +134,16 @@ export const WRITER_JOURNAL_PROFILES: WriterProfileSpec[] = [
   },
   {
     id: 'npj-digital-medicine',
-    name: 'npj Digital Medicine Writer (Trained LoRA)',
+    name: 'npj Digital Medicine Writer',
     shortLabel: 'npj Digital Medicine',
     tierRequired: 'researcher_plus',
     adapterName: 'cs-writer-v2-foundational',
     houseStyleSummary:
-      'Trained v2 QLoRA on JATS-DOM CC BY papers across Original Research, Brief Communication, Review, and Perspective; Methods after Discussion, declarative Results subheadings, and 100% restyle numeric, equation, and citation lock.',
+      'Places Methods after Discussion, uses declarative Results subheadings, and keeps every number, equation, and citation intact.',
     abstractRule: 'Unstructured 150 to 200 word high-impact abstract',
     citationStyle: 'Nature / Vancouver numbered [1]',
     sentenceTarget: '17 to 21 words average',
-    trainingCorpus:
-      '15-house CC BY JATS-DOM v2 corpus (718 examples, 131 PMCIDs; PMCID-isolated val ppl 16.24 to 2.40; 100% math, citation, and restyle numeric lock)',
+    trainingCorpus: 'Open-access npj Digital Medicine and Nature Portfolio articles',
   },
   {
     id: 'jama-house',

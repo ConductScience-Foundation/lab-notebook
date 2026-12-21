@@ -69,6 +69,6 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({
     results: results.filter(Boolean),
     source: 'public-fallback',
-    note: 'Connect CONDUCTSCIENCE_CLOUD_URL=https://conductscience.org for full ConductGraph JATS citing quotes, NLI polarity, and patent/FDA/clinical-trial edges.',
+    note: 'Set CONDUCTSCIENCE_CLOUD_URL=https://conductscience.org to load supporting and contradicting citation sentences plus linked clinical trials, patents, and FDA filings from ConductScience Library.',
   });
 }

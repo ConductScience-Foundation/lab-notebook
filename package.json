@@ -1,7 +1,7 @@
 {
   "name": "@conductscience/lab-notebook",
-  "version": "0.1.0",
-  "description": "Open-source scientific manuscript studio, reproducible .labitem.zip electronic lab notebook, multi-kernel figure engine, and MCP server by ConductScience Foundation.",
+  "version": "0.1.1",
+  "description": "Open-source scientific manuscript and lab notebook studio, publication figures and tables, verifiable .labitem.zip archives, and MCP server by ConductScience Foundation.",
   "license": "Apache-2.0",
   "homepage": "https://conductscience.org/notebook",
   "repository": {

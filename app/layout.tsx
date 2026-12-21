@@ -5,7 +5,7 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'ConductScience Lab Notebook (Open Source)',
   description:
-    'Open-source scientific manuscript studio, reproducible .labitem.zip electronic lab notebook, multi-kernel figure engine, and MCP server.',
+    'Open-source scientific manuscript studio, reproducible .labitem.zip electronic lab notebook, publication figures and assay tables, and MCP server.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

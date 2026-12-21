@@ -1908,7 +1908,7 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
       dispatch({ type: 'updateSection', section: targetSec, value: nextVal });
       dispatch({
         type: 'setBanner',
-        text: `Locked Zone A Fact Packet (${eq.sku}) in StudyEvidenceGraph and inserted verbatim spec into ${getSectionLabel(doc, targetSec)}.`,
+        text: `Pinned equipment spec (${eq.sku}) and inserted verbatim details into ${getSectionLabel(doc, targetSec)}.`,
       });
     },
     [doc, handleAddEquipmentItem, state.activeSection]
@@ -3877,11 +3877,12 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
         source: 'ai-writer',
         engineLabel: lastEngine,
         modelId: lastEngine,
-        executionHost: lastEngine.includes('GPU LoRA')
-          ? 'Google Cloud Run NVIDIA L4 GPU (us-central1)'
-          : lastEngine.includes('Gemini')
-            ? 'Google Gemini API (Free Tier)'
-            : 'ConductScience Cloud API',
+        executionHost:
+          lastEngine.includes('ConductScience Journal Writer') || lastEngine.includes('GPU LoRA')
+            ? 'ConductScience Dedicated GPU Host (Private)'
+            : lastEngine.includes('Gemini')
+              ? 'Google Gemini API'
+              : 'ConductScience Cloud API',
         methodSummary: `Full-manuscript ConductStory rewrite around "${angle.label}" (${angle.coreThesis.slice(0, 140)}).`,
         verificationSummary: `${acceptedCount}/${targetSections.length} sections rewritten (${preservedCount} preserved under strict citation/numeric lock).`,
       });
@@ -3937,12 +3938,14 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
       source: 'ai-writer',
       engineLabel: pendingDiff.engineLabel || 'ConductScience AI Writer',
       modelId: pendingDiff.engineLabel || undefined,
-      executionHost: pendingDiff.engineLabel?.includes('GPU LoRA')
-        ? 'Google Cloud Run NVIDIA L4 GPU (us-central1)'
-        : pendingDiff.engineLabel?.includes('Gemini')
-          ? 'Google Gemini API (Free Tier)'
-          : 'ConductScience Cloud API',
-      methodSummary: `${pendingDiff.actionLabel} applied to ${SECTION_LABELS[sec]} conditioned on ${selectedImprint.title} Style DNA.`,
+      executionHost:
+        pendingDiff.engineLabel?.includes('ConductScience Journal Writer') ||
+        pendingDiff.engineLabel?.includes('GPU LoRA')
+          ? 'ConductScience Dedicated GPU Host (Private)'
+          : pendingDiff.engineLabel?.includes('Gemini')
+            ? 'Google Gemini API'
+            : 'ConductScience Cloud API',
+      methodSummary: `${pendingDiff.actionLabel} applied to ${SECTION_LABELS[sec]} formatted to ${selectedImprint.title} journal rules.`,
       verificationSummary: pendingDiff.verification
         ? `${pendingDiff.verification.passed ? 'Verifier passed' : 'Verifier flagged'}; ${pendingDiff.verification.citationsPreserved} citations & ${pendingDiff.verification.equationsPreserved} equations preserved.`
         : undefined,
@@ -7710,9 +7713,9 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
                   {studioRole === 'dataviz' && (
                     <div className='space-y-2.5 rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-800'>
                       <div>
-                        <h3 className='text-sm font-semibold text-slate-900'>ConductViz Multi-Kernel Engine</h3>
+                        <h3 className='text-sm font-semibold text-slate-900'>Figures &amp; Summary Tables</h3>
                         <p className='mt-0.5 text-slate-600'>
-                          Synced to <strong>{selectedImprint.title}</strong> ({selectedImprint.figurePresetId} physical-mm preset). Compiles SVG-2D, Schematic-2D, GPU-2D, and 3D Simplex manifolds from locked tuples.
+                          Sized to <strong>{selectedImprint.title}</strong> column widths. Build data charts, survival curves, forest plots, PRISMA diagrams, schematics, and Table 1 from your dataset or results.
                         </p>
                       </div>
                       <div className='flex flex-col gap-1.5'>
@@ -7721,7 +7724,7 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
                           onClick={() => dispatch({ type: 'openFigureStudio', figureId: null })}
                           className='inline-flex min-h-[38px] items-center justify-center rounded-md bg-[#1E42A8] px-3 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#163282]'
                         >
-                          Open ConductViz Figure Studio ({doc.figures.length} saved)
+                          Open Figure Studio ({doc.figures.length} saved)
                         </button>
                         <button
                           type='button'
@@ -7839,8 +7842,8 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
                           dispatch({
                             type: 'setBanner',
                             text: enabled
-                              ? 'Enabled Zone B Zero-Egress mode (private ConductScience Writer 1 only; no third-party API egress).'
-                              : 'Disabled Zone B Zero-Egress mode (standard tiered routing active).',
+                              ? 'Enabled private writer mode (ConductScience host only; no third-party AI providers).'
+                              : 'Disabled private writer mode (standard model routing active).',
                           });
                         }}
                         onChangeDestination={(dest) => {

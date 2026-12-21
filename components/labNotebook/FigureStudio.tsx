@@ -13,7 +13,6 @@ import {
   downloadMultiPanelSvg,
   extractAllFiguresFromText,
   extractFigureFromText,
-  getConductVizKernel,
   getJournalFigurePreset,
   parseCsvToFigureRows,
   parseSpreadsheetFileToMatrix,
@@ -710,9 +709,9 @@ export function FigureStudio({
     <section className={styles.figureSheet} aria-label='Publication Figure Studio'>
       <div className={styles.figureHeader}>
         <div>
-          <h1 className={styles.sheetH1}>ConductViz Multi-Kernel Figure Studio</h1>
+          <h1 className={styles.sheetH1}>ConductViz Figure Studio</h1>
           <p className={styles.mutedLine}>
-            Upload a raw CSV or Excel sheet, build biological schematics, or compose multi-panel journal artboards ({getConductVizKernel(draft.kind)} kernel · {dataProfile.modality}).
+            Upload a raw CSV or Excel sheet, build biological schematics, or compose multi-panel journal figures.
           </p>
         </div>
         <div className={styles.sectionActions}>

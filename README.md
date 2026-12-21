@@ -14,9 +14,9 @@
   <a href="https://conductscience.org/notebook"><img alt="Hosted Cloud: conductscience.org/notebook" src="https://img.shields.io/badge/hosted%20cloud-conductscience.org%2Fnotebook-1e42a8"></a>
 </p>
 
-**ConductScience Lab Notebook** is an open-source (`Apache-2.0`) scientific manuscript studio, structured electronic lab notebook, multi-kernel publication figure engine, and `.labitem.zip` cryptographic provenance toolkit maintained by **ConductScience Foundation** (https://conductsciencefoundation.org) and **ConductScience** (https://conductscience.com).
+**ConductScience Lab Notebook** is an open-source (`Apache-2.0`) scientific writing studio and electronic lab notebook maintained by **ConductScience Foundation** (https://conductsciencefoundation.org) and **ConductScience** (https://conductscience.com).
 
-Run it locally on your own laptop or lab server with local JSON files and your own OpenAI, Anthropic, Gemini, or local Ollama/vLLM models, or use the zero-install hosted cloud edition at https://conductscience.org/notebook for managed team sync, co-author witnessing, live **ConductGraph CiteGraph** citation polarity, daily **Grants.gov & SAM.gov** brief extraction, and the **36,651-Journal Style DNA + 7-Family GPU LoRA** writer.
+Run it locally on your own laptop or lab server with local JSON files and your own OpenAI, Anthropic, Gemini, or local Ollama model, or use the hosted cloud edition at https://conductscience.org/notebook for team sync, co-author witnessing, **ConductScience Library** citation checks (seeing which later papers support or contradict a result, with the exact sentence they wrote, retraction alerts, and linked clinical trials, patents, and FDA filings), active **Grants.gov and SAM.gov** funding search, and **formatting across 36,651 indexed journals**.
 
 ---
 
@@ -26,26 +26,26 @@ Run it locally on your own laptop or lab server with local JSON files and your o
   <img alt="ConductScience Lab Notebook Manuscript and Writer Studio" src="https://raw.githubusercontent.com/ConductScience-Foundation/lab-notebook/main/assets/studio-desktop.png" width="100%">
 </p>
 
-| CiteGraph Citing Evidence & PMC Links | Proposal Mode & Live Grants.gov / SAM.gov Briefs |
+| Supporting & Contradicting Citations (PMC & DOI Quotes) | Proposal Mode & Open Grants.gov / SAM.gov Calls |
 | --- | --- |
-| <img alt="CiteGraph Evidence Panel" src="https://raw.githubusercontent.com/ConductScience-Foundation/lab-notebook/main/assets/citegraph-evidence.png" width="100%"> | <img alt="Proposal Mode and Live Grants.gov Search" src="https://raw.githubusercontent.com/ConductScience-Foundation/lab-notebook/main/assets/proposal-opportunities.png" width="100%"> |
+| <img alt="Supporting and contradicting citations with PMC links" src="https://raw.githubusercontent.com/ConductScience-Foundation/lab-notebook/main/assets/citegraph-evidence.png" width="100%"> | <img alt="Proposal Mode and open Grants.gov search" src="https://raw.githubusercontent.com/ConductScience-Foundation/lab-notebook/main/assets/proposal-opportunities.png" width="100%"> |
 
 ---
 
-## Open-Source Core vs. Hosted Cloud Architecture
+## Self-Hosted vs. Hosted Cloud
 
 <p align="center">
-  <img alt="Open-Source Studio and ConductScience Hosted Cloud Architecture" src="https://raw.githubusercontent.com/ConductScience-Foundation/lab-notebook/main/assets/architecture.svg" width="100%">
+  <img alt="Self-Hosted Studio and ConductScience Hosted Cloud Architecture" src="https://raw.githubusercontent.com/ConductScience-Foundation/lab-notebook/main/assets/architecture.svg" width="100%">
 </p>
 
 | Capability | Open-Source Self-Hosted (`Apache-2.0`, `$0`) | ConductScience Hosted Cloud |
 | --- | --- | --- |
-| **Manuscript & Proposal Studio** | Full 6-section IMRaD & Proposal editor, STROBE / PRISMA / ARRIVE 2.0 / CONSORT / TRIPOD+AI checklists, genuine `.docx`, `.tex`, `.md`, `.bib`, and `.ris` export | Same studio in browser, zero setup, automatic continuous sync with open-source releases |
-| **Figures & Structured Tables** | Multi-kernel publication SVGs & 600-DPI PNGs (Raincloud, Forest, ROC, Kaplan-Meier, PRISMA, Scatter), Table 1 cohort builder, typed assay/materials/entity tables, EthoVision / ANY-maze / DeepLabCut CSV importer | Same engine + persistent cloud dataset & figure library |
-| **Storage & Provenance** | Local `.labnotebook/` JSON vault, GitHub-style section/word diff history, Web Crypto SHA-256 revision seal chain, portable `.labitem.zip` archives | Managed Postgres cloud storage, co-author email invites, role permissions, collaborator witnessing, Box QR hardware lab leases |
-| **AI Writing & Journal Formatting** | Bring-your-own `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, or air-gapped local `Ollama` / `vLLM` endpoint + built-in open journal rules | Hosted 7-family Writer v2.3 GPU LoRA (100% numeric lock), curated 36,651-journal Style DNA corpus, cached restyle diffs |
-| **Literature & Funding** | Live Crossref, Europe PMC, and Grants.gov public lookup | ConductGraph CiteGraph (supporting/refuting JATS sentences, patent, FDA, and clinical-trial edges) + daily Grants.gov & SAM.gov index |
-| **CLI & Agent MCP Server** | Zero-dependency `lab-notebook` CLI (`pack`, `verify`, `inspect`) and `lab-notebook-mcp` stdio JSON-RPC server | Cloud Inbox (`add/1` & `.labitem.zip`) + direct `$0` submission to ConductScience Journal & JAMSA |
+| **Papers & Grant Proposals** | 6-section IMRaD and Proposal editor, STROBE / PRISMA / ARRIVE 2.0 / CONSORT / TRIPOD+AI checklists, Word `.docx`, LaTeX `.tex`, Markdown `.md`, `.bib`, and `.ris` export | Same editor in the browser with zero setup |
+| **Figures & Assay Tables** | Publication SVGs and 600-DPI PNGs (Raincloud, Forest, ROC, Kaplan-Meier, PRISMA, Scatter, schematics), Table 1 cohort summary, typed assay/materials/entity tables, EthoVision / ANY-maze / DeepLabCut CSV importer | Same figure and table tools with cloud dataset storage |
+| **Storage & Audit Trail** | Local `.labnotebook/` JSON folder, section and word diff history, SHA-256 revision seals, portable `.labitem.zip` archives | Managed Postgres storage, co-author email invites, role permissions, collaborator witnessing, hardware Box QR lab leases |
+| **AI Writing & Journal Rules** | Use your own `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, or local `Ollama` server with built-in journal formatting rules | Hosted ConductScience Journal Writer across 36,651 indexed journals (keeps numbers, equations, and citations intact) |
+| **Literature & Funding** | Public Crossref, Europe PMC, and Grants.gov lookup | ConductScience Library citing sentences (supporting vs. contradicting quotes, retractions, clinical trials, patents, FDA filings) + daily Grants.gov and SAM.gov calls |
+| **CLI & Agent MCP Server** | Zero-dependency `lab-notebook` CLI (`pack`, `verify`, `inspect`) and `lab-notebook-mcp` stdio JSON-RPC server | Cloud Inbox (`add/1` and `.labitem.zip`) + free direct submission to ConductScience Journal and JAMSA |
 
 Hosted cloud workspace: https://conductscience.org/notebook
 
@@ -63,7 +63,7 @@ npm install --legacy-peer-deps
 npm run dev
 ```
 
-Open `http://127.0.0.1:3000/notebook`. Drafts save locally under `.labnotebook/documents/` with zero external account required.
+Open `http://127.0.0.1:3000/notebook`. Drafts save locally under `.labnotebook/documents/` with no external account required.
 
 ### 2. Run with Docker Compose (1 Command)
 
@@ -71,7 +71,7 @@ Open `http://127.0.0.1:3000/notebook`. Drafts save locally under `.labnotebook/d
 docker compose up --build -d
 ```
 
-Your persistent local vault mounts at `./notebook-data`. Set `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, or `LOCAL_LLM_BASE_URL` (for Ollama / local vLLM) in `.env` to enable generative restyling, or set `CONDUCTSCIENCE_CLOUD_URL=https://conductscience.org` to connect to ConductScience Hosted Cloud.
+Your local drafts mount at `./notebook-data`. Set `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, or `LOCAL_LLM_BASE_URL` (for Ollama) in `.env` to enable AI drafting, or set `CONDUCTSCIENCE_CLOUD_URL=https://conductscience.org` to connect to ConductScience Hosted Cloud.
 
 ---
 
@@ -85,7 +85,7 @@ The `bin/lab-notebook.mjs` CLI and `bin/lab-notebook-mcp.mjs` Model Context Prot
 # Pack an analysis or instrument output directory into a SHA-256 manifested .labitem.zip
 node bin/lab-notebook.mjs pack ./experiment-run -o ./cohort-run.labitem.zip --title "Maze Cohort Run 04"
 
-# Cryptographically verify CRC-32, item.json contract, and SHA-256 attachment digests
+# Verify CRC-32, item.json contract, and SHA-256 attachment digests
 node bin/lab-notebook.mjs verify ./cohort-run.labitem.zip
 
 # List bundled JSON Schemas under contracts/lab-notebook/
@@ -105,20 +105,20 @@ node bin/lab-notebook.mjs contracts
 }
 ```
 
-Exposed MCP tools: `verify_labitem`, `pack_labitem`, `list_local_notebooks`, and `read_local_notebook`. Cryptographic human signing remains strictly human-gated.
+Exposed MCP tools: `verify_labitem`, `pack_labitem`, `list_local_notebooks`, and `read_local_notebook`. Human signing remains strictly human-gated.
 
 ---
 
 ## Continuous Open-Source Release Sync
 
-This repository is automatically synchronized from ConductScience Publishing (`conductscience.org/notebook`) via `scripts/sync-open-source-notebook.mjs` and GitHub Actions whenever new UI components, figure kernels, structured table tools, or `.labitem.zip` importers ship upstream. Every sync passes automated zero-leakage hygiene checks, strict TypeScript verification, and the full Vitest contract suite before release. Current upstream sync metadata is recorded in `.publishing-sync.json`.
+This repository is automatically synchronized from ConductScience Publishing (`conductscience.org/notebook`) via GitHub Actions whenever new editor components, figure types, structured table tools, or `.labitem.zip` importers ship upstream. Every sync passes automated secret/path hygiene checks, strict TypeScript verification, and the full Vitest contract suite before release. Current upstream sync metadata is recorded in `.publishing-sync.json`.
 
 ---
 
-## Scope & Honest Limitations
+## Scope & Limitations
 
-- **Self-hosted AI & citations:** Without a BYOK API key or `LOCAL_LLM_BASE_URL`, writing tools run in deterministic offline mode; without `CONDUCTSCIENCE_CLOUD_URL`, CiteGraph uses public Europe PMC / Crossref counts rather than ConductGraph's full-text NLI polarity and patent/FDA/clinical-trial graph.
-- **Multi-user real-time collaboration:** Self-hosted mode stores JSON documents on local disk for individual researchers or small shared lab containers. Managed multi-author invites, permissions, witnessing, and cloud backups are provided by https://conductscience.org/notebook.
+- **Self-hosted AI & literature checks:** Without your own model API key or `LOCAL_LLM_BASE_URL`, writing tools run in deterministic offline mode; without `CONDUCTSCIENCE_CLOUD_URL`, paper checks use public Europe PMC and Crossref citation counts rather than ConductScience Library's full-text supporting/contradicting sentence quotes and trial/patent/FDA links.
+- **Multi-user collaboration:** Self-hosted mode stores JSON documents on local disk for individual researchers or shared lab containers. Managed multi-author invites, permissions, witnessing, and cloud backups run at https://conductscience.org/notebook.
 
 ---
 

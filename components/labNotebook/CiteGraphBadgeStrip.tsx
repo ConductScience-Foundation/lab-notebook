@@ -89,7 +89,7 @@ export default function CiteGraphBadgeStrip({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ identifiers: [lookupId], includeCitingContexts: true }),
       });
-      if (!res.ok) throw new Error('CiteGraph lookup unavailable.');
+      if (!res.ok) throw new Error('Citation check unavailable.');
       const data = (await res.json()) as { results?: CiteGraphPacket[] };
       const first = data.results?.[0];
       if (first) {
@@ -117,7 +117,7 @@ export default function CiteGraphBadgeStrip({
           className="inline-flex min-h-[34px] items-center gap-1.5 rounded border border-slate-300 bg-white px-2.5 py-1 text-[13px] font-medium text-slate-700 transition-colors duration-150 hover:bg-slate-50 disabled:opacity-50"
         >
           <Network className="h-3.5 w-3.5 text-[#4F46E5]" />
-          <span>{loading || prefetching ? 'Loading CiteGraph...' : 'CiteGraph Evidence'}</span>
+          <span>{loading || prefetching ? 'Checking citing papers...' : 'Check citing papers'}</span>
         </button>
         {err && <span className="text-[13px] text-red-700">{err}</span>}
       </div>

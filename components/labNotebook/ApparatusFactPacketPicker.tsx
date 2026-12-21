@@ -52,7 +52,7 @@ export default function ApparatusFactPacketPicker({
         <span className="inline-flex items-center gap-1.5">
           <Cpu className="h-4 w-4 text-[#1E42A8]" />
           <span>
-            Zone A Apparatus Fact Packets ({lockedEquipment.length} locked)
+            Equipment &amp; materials specs ({lockedEquipment.length} pinned)
           </span>
         </span>
         {open ? (
@@ -72,7 +72,7 @@ export default function ApparatusFactPacketPicker({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search maze, operant chamber, stereotaxic, ConductVision..."
-            aria-label="Search ConductScience Zone A apparatus fact packets"
+            aria-label="Search ConductScience equipment and materials specs"
             className="min-h-[40px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#1E42A8] focus:outline-none"
           />
 

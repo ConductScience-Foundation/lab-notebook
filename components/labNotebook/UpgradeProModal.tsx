@@ -302,7 +302,7 @@ export function UpgradeProModal({
                     <li>36,649-Journal x 9-Piece-Type Writer Store (250 Writer Units / mo)</li>
                     <li>40 Deep Copyedits, ESL Register Equalizer &amp; 1-click Journal Pivot</li>
                     <li>100 Statistician cohort runs / mo + reproducible scipy .py export</li>
-                    <li>Per-ISSN Europe PMC Style DNA &amp; Author Voice Exemplar pinning</li>
+                    <li>Per-journal formatting rules and author voice matching</li>
                     <li>30 Deep AI Claim-to-Source Faithfulness audits / month</li>
                   </ul>
                   <div className={styles.tierAction}>

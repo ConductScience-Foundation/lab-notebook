@@ -245,8 +245,6 @@ export default function WriterStorePicker({
 
   const activePiece = getWriterPiece(pieceType);
   const activeProfile = getWriterProfile(selectedJournal.writerFamily);
-  const isSevenFamilyTrained =
-    selectedJournal.writerFamily !== 'default' && Boolean(selectedJournal.writerFamily);
   const methodsAfterDiscussion =
     styleDna && styleDna.sectionOrder.indexOf('methods') > styleDna.sectionOrder.indexOf('discussion');
 
@@ -456,11 +454,11 @@ export default function WriterStorePicker({
         </select>
       </div>
 
-      {/* Compact 1-Line Style DNA & 7-Family Writer Summary */}
+      {/* Compact 1-Line Journal Formatting Rules Summary */}
       <div className="flex items-center justify-between gap-2 border-t border-slate-200 pt-2.5 text-[13px] text-slate-600">
         <span className="inline-flex items-center gap-1.5 font-medium text-slate-800">
           <BookOpen className="h-3.5 w-3.5 text-[#4F46E5]" />
-          <span>{isSevenFamilyTrained ? '7-family style profile' : 'Style DNA'}</span>
+          <span>Journal rules</span>
         </span>
         <span className="tabular-nums">
           {styleDna
@@ -518,7 +516,7 @@ export default function WriterStorePicker({
       )}
       {preferredEngine === 'vllm-lora' && (
         <p className="text-[13px] text-emerald-800">
-          7-family GPU LoRA active (numeric lock · warming on Cloud Run L4).
+          ConductScience Journal Writer active (numbers and citations locked).
         </p>
       )}
 
@@ -694,7 +692,7 @@ export default function WriterStorePicker({
                   ConductScience Journal Writer Store
                 </h2>
                 <p className="mt-0.5 text-sm text-slate-600">
-                  Search {totalCatalog.toLocaleString()} NLM journals by title, publisher, or ISSN. Selecting a journal syncs Style DNA, citation format, and figure column widths.
+                  Search {totalCatalog.toLocaleString()} indexed journals by title, publisher, or ISSN. Selecting a journal sets word limits, section order, citation format, and figure column widths.
                 </p>
               </div>
               <button

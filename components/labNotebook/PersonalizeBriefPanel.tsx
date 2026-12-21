@@ -480,7 +480,7 @@ export default function PersonalizeBriefPanel({
                   })}
                   {oppSource && (
                     <p className="pt-1.5 text-[13px] text-slate-500">
-                      Source: {oppSource === 'conductgraph' ? 'ConductGraph daily Grants.gov & SAM.gov index' : 'Grants.gov Live API'}
+                      Source: {oppSource === 'conductgraph' ? 'Daily Grants.gov & SAM.gov index' : 'Grants.gov'}
                     </p>
                   )}
                 </div>
