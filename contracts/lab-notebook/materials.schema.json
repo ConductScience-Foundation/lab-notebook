@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lab Notebook materials block, format version 1",
+  "description": "The JSON inside a fenced code block with the info string lab-notebook-materials in an entry's entry.md (design section 4): the reagents, equipment and software used, one line per material. A reader keeps every key it does not know. A writer puts format and lines first, then the other keys of the block in the order it read them; in each line it writes name, supplier, catalog, lot, amount and inventory, then the other keys; in an inventory link url and item, then the other keys. It indents two spaces, adds no final newline and leaves out a supplier, catalog, lot or amount that is empty. vectors/materials.json gives the exact text for each case. A block nobody edits is never rewritten.",
+  "type": "object",
+  "required": ["format", "lines"],
+  "properties": {
+    "format": { "const": "conductscience.lab-notebook.materials/1" },
+    "lines": {
+      "description": "One line per material, in the order the person listed them. A new block has none.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/line" }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "line": {
+      "description": "One material. Every value is plain text.",
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "description": "What was used, as the person names it. A row the person has only just added has an empty name.", "type": "string" },
+        "supplier": { "description": "Who supplied it.", "type": "string" },
+        "catalog": { "description": "The supplier's catalog number. From release 0.3.0, the catalog check looks it up on conductscience.com.", "type": "string" },
+        "lot": { "description": "The lot or batch number.", "type": "string" },
+        "amount": { "description": "How much was used, with its unit, such as 1 g.", "type": "string" },
+        "inventory": {
+          "description": "A link to the item in an outside inventory (product specification R13). It is part of the signed entry, so it records which item was used. The notebook keeps no inventory.",
+          "type": "object",
+          "required": ["url", "item"],
+          "properties": {
+            "url": { "description": "The inventory's HTTPS address.", "type": "string", "pattern": "^https://" },
+            "item": { "description": "The item's identifier in that inventory.", "type": "string" }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

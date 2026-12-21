@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lab Notebook public keys, format version 1",
+  "description": "The keys that sign receipts (design section 5.3). ConductScience publishes them at https://conductscience.org/.well-known/conductscience-lab-notebook-keys.json, and a notebook caches a copy in .research/lab-notebook/keys.json for checking offline. The cache never adds a trusted key: the app and the archive's check page trust only the keys built into them and the published ones.",
+  "type": "object",
+  "required": ["format", "keys"],
+  "properties": {
+    "format": { "const": "conductscience.lab-notebook.keys/1" },
+    "keys": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "issuer", "alg", "publicKey", "validFrom", "validTo"],
+        "properties": {
+          "id": { "description": "The key's id, which a receipt names in its key field.", "type": "string", "minLength": 1 },
+          "issuer": {
+            "description": "The organization that holds the private key, such as \"ConductScience\". The check shows it, with the address the key came from, for each receipt the key verifies. A reader treats an Ed25519 key without a non-empty string issuer as wrong-format, as it treats one without publicKey; a key of another algorithm is skipped, whatever it holds.",
+            "type": "string",
+            "minLength": 1
+          },
+          "alg": {
+            "description": "The key's signature algorithm. \"Ed25519\" is the only algorithm format version 1 uses. Readers skip a key with another algorithm, so a key added later for another one leaves the rest of the list usable.",
+            "type": "string"
+          },
+          "publicKey": {
+            "description": "The public key, base64url without padding. For Ed25519, the raw 32-byte public key.",
+            "type": "string"
+          },
+          "validFrom": {
+            "description": "A receipt verifies under this key only when validFrom <= receivedAt.",
+            "$ref": "#/$defs/time"
+          },
+          "validTo": {
+            "description": "A receipt verifies under this key only when receivedAt < validTo. null: no end.",
+            "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/time" }]
+          }
+        },
+        "if": { "properties": { "alg": { "const": "Ed25519" } } },
+        "then": { "properties": { "publicKey": { "pattern": "^[A-Za-z0-9_-]{43}$" } } },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "time": {
+      "description": "RFC 3339, UTC, with seconds and Z.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    }
+  }
+}

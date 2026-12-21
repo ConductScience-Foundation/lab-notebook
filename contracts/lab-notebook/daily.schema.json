@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lab Notebook day record, format version 1",
+  "description": "One region's receipts of one UTC day (design section 5.6), stored as .research/lab-notebook/daily/<region>/<date>.json, written as canonical JSON (RFC 8785) with no final newline, like a manifest. Once a day, the region's receipt service builds a Merkle tree over every receipt it issued that day, gets an RFC 3161 timestamp over the tree's root after the day ends, and publishes the root, size and token. Each notebook receives the same root, size and token, with an inclusion proof for each of its own receipts that day. A schema cannot check the token, the proofs, or that every receipt of the day has a proof: the Day rules and Token rules of docs/plans/2026-11-07-lab-notebook-format-additions-plan.md say how they are checked, and vectors/daily.json, vectors/merkle.json and vectors/timestamp.json test them.",
+  "type": "object",
+  "required": ["format", "region", "date", "size", "root", "token", "proofs"],
+  "properties": {
+    "format": { "const": "conductscience.lab-notebook.daily/1" },
+    "region": {
+      "description": "The region whose receipts these are, as each receipt's region names it, such as eu. It equals the region in the file's path.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]{1,15}$"
+    },
+    "date": {
+      "description": "The UTC day, YYYY-MM-DD. It equals the date in the file's name. A receipt falls on this day when its receivedAt is a time as receipts write it, with whole seconds, and starts with this date.",
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "size": {
+      "description": "The number of receipts the region issued that day, by receivedAt: the size of the tree.",
+      "$ref": "#/$defs/positiveInteger"
+    },
+    "root": {
+      "description": "The root of the Merkle tree over the day's receipts in receipt order, as in RFC 6962, section 2.1. Each leaf is the SHA-256 of a 0x00 byte followed by the receipt's line without its LF, and each node the SHA-256 of a 0x01 byte followed by its two children.",
+      "$ref": "#/$defs/sha256"
+    },
+    "token": {
+      "description": "The DER-encoded TimeStampToken (RFC 3161) over the root, base64url without padding, of at most 65,536 bytes (87,382 characters). Its message imprint is the root's 32 bytes, with SHA-256 as its hash algorithm, and its time is at or after 00:00:00Z on the next day.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "maxLength": 87382
+    },
+    "proofs": {
+      "description": "One inclusion proof for each of this notebook's receipts that day, each naming a different receipt.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["receipt", "index", "path"],
+        "properties": {
+          "receipt": { "description": "The receipt's number.", "$ref": "#/$defs/positiveInteger" },
+          "index": {
+            "description": "The receipt's leaf index in the tree, from 0, and less than size.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "path": {
+            "description": "The receipt's audit path, as RFC 9162, section 2.1.3.1, builds it. A tree of one has an empty path.",
+            "type": "array",
+            "items": { "$ref": "#/$defs/sha256" }
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "sha256": {
+      "description": "A SHA-256 in lowercase hex.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "positiveInteger": {
+      "description": "An integer. Canonical JSON writes no fraction, so 1.0 is an error even where a schema would accept it.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    }
+  }
+}

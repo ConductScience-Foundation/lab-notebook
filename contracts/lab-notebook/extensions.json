@@ -1,0 +1,30 @@
+[
+  {
+    "name": "data-science",
+    "label": "Data science"
+  },
+  {
+    "name": "sequence",
+    "label": "Sequence"
+  },
+  {
+    "name": "journal",
+    "label": "Journal"
+  },
+  {
+    "name": "search",
+    "label": "Search"
+  },
+  {
+    "name": "tools",
+    "label": "Tools"
+  },
+  {
+    "name": "hosted-pipelines",
+    "label": "Hosted pipelines"
+  },
+  {
+    "name": "conductvision",
+    "label": "ConductVision"
+  }
+]

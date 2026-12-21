@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lab Notebook receipt, format version 1",
+  "description": "ConductScience's signed record of when it first received a seal (design section 5.3): a line of .research/lab-notebook/receipts/<chain>.jsonl, written as canonical JSON (RFC 8785) followed by one LF. sig is the Ed25519 signature of the canonical JSON of every other field, including any field this version does not know. A schema cannot check the signature, the key's dates or the seal hash; vectors/receipt.json and vectors/check.json cover them.",
+  "type": "object",
+  "required": ["format", "receipt", "region", "notebook", "chain", "seq", "seal", "account", "receivedAt", "key", "sig"],
+  "properties": {
+    "format": { "const": "conductscience.lab-notebook.receipt/1" },
+    "receipt": {
+      "$ref": "#/$defs/positiveInteger",
+      "description": "The receipt's number, counted within its region, so a receipt is identified by its region and its number."
+    },
+    "region": {
+      "description": "The hosting region whose receipt service issued the receipt, such as eu: a lowercase letter, then 1 to 15 lowercase letters or digits. Like every other field, it is covered by sig. A receipt line without it, or with one that does not match this pattern, is wrong-format.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]{1,15}$"
+    },
+    "notebook": {
+      "description": "The notebook's id.",
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "chain": {
+      "description": "The chain the seal is on: web, or a laptop chain's ULID.",
+      "type": "string",
+      "pattern": "^(?:web|[0-9A-HJKMNP-TV-Z]{26})$"
+    },
+    "seq": { "$ref": "#/$defs/positiveInteger", "description": "The seal's seq on that chain." },
+    "seal": {
+      "description": "The seal hash: SHA-256, lowercase hex, of the seal's line without its LF.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "account": {
+      "description": "The signed-in account that sent the seal. It equals the seal's signer.account whenever the signer has one.",
+      "type": "string",
+      "minLength": 1
+    },
+    "receivedAt": {
+      "description": "When the receipt service first saw the seal: RFC 3339, UTC, with seconds and Z.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "key": {
+      "description": "The id of the key that signed, as listed in the keys document (keys.schema.json).",
+      "type": "string",
+      "minLength": 1
+    },
+    "sig": {
+      "description": "The Ed25519 signature (64 bytes), base64url without padding.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{86}$"
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "positiveInteger": {
+      "description": "An integer. Canonical JSON writes no fraction, so 1.0 is an error even where a schema would accept it.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    }
+  }
+}

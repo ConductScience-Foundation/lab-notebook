@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lab Notebook item, format version 1",
+  "description": "A result that an extension sends to a person's Lab Notebook inbox (design section 8.1). The person chooses whether to add it to an entry. A schema cannot check four rules, which vectors/item.json covers: type starts with source.extension and a dot; data is at most 65,536 bytes as canonical JSON; an image preview names a PNG, JPEG or SVG in files; and the files of one item total at most 2 GB (2,147,483,648 bytes).",
+  "type": "object",
+  "required": ["format", "id", "type", "title", "summary", "source", "createdAt", "files"],
+  "properties": {
+    "format": { "const": "conductscience.lab-notebook.item/1" },
+    "id": {
+      "description": "A ULID or a UUID, chosen by the sender and unique within its extension. Sending the same id again changes nothing, so a retry is safe.",
+      "type": "string",
+      "pattern": "^(?:[0-9A-HJKMNP-TV-Z]{26}|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+    },
+    "type": {
+      "description": "<extension>.<kind>, using a to z, 0 to 9 and -. It starts with source.extension and a dot, for example data-science.group-comparison.",
+      "type": "string",
+      "pattern": "^[a-z0-9-]+\\.[a-z0-9-]+$"
+    },
+    "title": { "description": "Plain text, at most 120 characters, counted in Unicode code points.", "type": "string", "maxLength": 120 },
+    "summary": { "description": "Plain text, at most 280 characters, counted in Unicode code points.", "type": "string", "maxLength": 280 },
+    "source": {
+      "type": "object",
+      "required": ["extension", "name", "url", "version"],
+      "properties": {
+        "extension": {
+          "description": "The extension that made the item: a name registered in extensions.json. It must be the extension the server authenticated, or the server rejects the item.",
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "name": { "description": "The extension's name as people see it, as in \"Open in Data science\".", "type": "string", "minLength": 1 },
+        "url": { "description": "Where \"Open in\" followed by the extension's name takes the person.", "type": "string", "format": "uri" },
+        "version": { "description": "The version of the extension that made the item.", "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "createdAt": {
+      "description": "When the extension made the item: RFC 3339, UTC, with seconds and Z.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "files": {
+      "description": "The item's files. The notebook downloads each one, checks its SHA-256 and rejects the item if any hash differs.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/file" }
+    },
+    "preview": {
+      "description": "Optional. What the notebook shows of the item. It shows nothing else from an extension.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "columns", "rows"],
+          "properties": {
+            "kind": { "const": "table" },
+            "columns": { "type": "array", "items": { "type": "string" } },
+            "rows": {
+              "description": "At most 50 rows. Every cell is a string.",
+              "type": "array",
+              "maxItems": 50,
+              "items": { "type": "array", "items": { "type": "string" } }
+            }
+          },
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "required": ["kind", "file"],
+          "properties": {
+            "kind": { "const": "image" },
+            "file": { "description": "The name of a PNG, JPEG or SVG in files.", "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "required": ["kind", "text"],
+          "properties": {
+            "kind": { "const": "text" },
+            "text": { "description": "At most 2,000 characters, counted in Unicode code points.", "type": "string", "maxLength": 2000 }
+          },
+          "additionalProperties": true
+        }
+      ]
+    },
+    "data": {
+      "description": "Optional. Any JSON the extension keeps for its own use, such as what it needs to reopen a run. It must have a canonical form: no fractions, and every integer within plus or minus (2^53 - 1). At most 65,536 bytes (64 KB) as canonical JSON. The notebook never reads it."
+    },
+    "derivedFrom": {
+      "description": "Optional. The signed entry versions the result was computed from. The notebook shows the link in both directions.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/reference" }
+    },
+    "suggestedEntry": {
+      "description": "Optional. The id of the entry the extension expects the item to go in. The person still chooses.",
+      "$ref": "#/$defs/ulid"
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "ulid": {
+      "description": "A ULID: 26 characters of Crockford base32, uppercase.",
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "sha256": {
+      "description": "A SHA-256 in lowercase hex.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "file": {
+      "description": "One file. An item as sent has url. When a person adds the item to an entry, the copy in the entry has path in place of url (design section 8.3).",
+      "type": "object",
+      "required": ["name", "mediaType", "size", "sha256"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "mediaType": { "description": "The file's media type, such as application/json or image/png.", "type": "string", "minLength": 1 },
+        "size": { "description": "The file's size in bytes.", "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+        "sha256": { "$ref": "#/$defs/sha256", "description": "The SHA-256 of the file's bytes." },
+        "url": {
+          "description": "An HTTPS URL that the notebook server can read for at least 24 hours. A signed URL is fine. Ignored when the item comes in a .labitem.zip file.",
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "path": { "description": "In an entry only: the file's path in the entry folder.", "type": "string", "minLength": 1 }
+      },
+      "oneOf": [{ "required": ["url"] }, { "required": ["path"] }],
+      "additionalProperties": true
+    },
+    "reference": {
+      "description": "One signed version of an entry (design section 8.4). With the fingerprint, a product can prove which bytes it cited.",
+      "type": "object",
+      "required": ["notebook", "entry", "version", "manifest"],
+      "properties": {
+        "notebook": { "$ref": "#/$defs/ulid" },
+        "entry": { "$ref": "#/$defs/ulid" },
+        "version": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+        "manifest": { "$ref": "#/$defs/sha256", "description": "The fingerprint of that version's manifest." }
+      },
+      "additionalProperties": true
+    }
+  }
+}

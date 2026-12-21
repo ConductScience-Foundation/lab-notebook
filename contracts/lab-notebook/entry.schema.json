@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lab Notebook entry.json, format version 1",
+  "description": "The facts about one entry, kept beside its text in entries/<YYYY>/<MM>/<workDate>-<slug>/entry.json (design section 4). The app writes it as JSON with two-space indentation and a final LF, with its keys in this order: format, id, title, workDate, author (account, name), template, tags and, last, imported (id, author, system, created, modified, sha256) when the entry was imported. Signing fingerprints it with the entry's other files, so its bytes cannot change after signing.",
+  "type": "object",
+  "required": ["format", "id", "title", "workDate", "author", "template", "tags"],
+  "properties": {
+    "format": { "const": "conductscience.lab-notebook.entry/1" },
+    "id": {
+      "description": "The entry's identity, a ULID. Renaming the entry's folder changes nothing.",
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "title": { "type": "string" },
+    "workDate": {
+      "description": "The day the work was done, YYYY-MM-DD.",
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "author": {
+      "description": "The person who wrote the entry.",
+      "type": "object",
+      "required": ["account", "name"],
+      "properties": {
+        "account": {
+          "description": "The person's ConductScience account, or null on a laptop that has never been signed in.",
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "name": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": true
+    },
+    "template": { "description": "The template the entry started from, such as experiment.", "type": "string" },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "imported": {
+      "description": "Only on an entry imported from another system or from paper (design section 5.7), and written last. The entry's version 1 holds the record as the source last saved it, under a seal of kind import. These facts come from the source, and the check never presents the original dates as proven.",
+      "type": "object",
+      "required": ["id", "author", "system", "created", "modified", "sha256"],
+      "properties": {
+        "id": { "description": "The record's identifier in the source system.", "type": "string" },
+        "author": { "description": "The original author's name, as the source gave it.", "type": "string" },
+        "system": { "description": "The source system's name.", "type": "string" },
+        "created": { "description": "When the record was created, as text, exactly as the source gave it.", "type": "string" },
+        "modified": { "description": "When the record was last modified, as text, exactly as the source gave it.", "type": "string" },
+        "sha256": {
+          "description": "The SHA-256, in lowercase hex, of the record as it was received.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

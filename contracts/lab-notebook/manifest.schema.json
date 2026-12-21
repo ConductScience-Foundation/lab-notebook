@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lab Notebook manifest, format version 1",
+  "description": "The record of one signed version of an entry (design section 5.1). Its fingerprint is the SHA-256 of its canonical JSON (RFC 8785), stored exactly, with no final newline, as .research/lab-notebook/manifests/<fingerprint>.json. A schema cannot check everything: amends.version must be version - 1, paths must be NFC and unique, and a reason must be stored trimmed.",
+  "type": "object",
+  "required": ["format", "notebook", "entry", "version", "author", "workDate", "files", "amends", "reason"],
+  "properties": {
+    "format": { "const": "conductscience.lab-notebook.manifest/1" },
+    "notebook": { "$ref": "#/$defs/ulid", "description": "The notebook's id: labNotebook.id in .research/project.json." },
+    "entry": { "$ref": "#/$defs/ulid", "description": "The entry's id, from its entry.json." },
+    "version": { "$ref": "#/$defs/positiveInteger", "description": "1 for the first signature; each amendment adds 1." },
+    "author": { "$ref": "#/$defs/account", "description": "The person who signs this version." },
+    "workDate": { "$ref": "#/$defs/date", "description": "The day the work was done." },
+    "files": {
+      "description": "Every regular file in the entry folder, at any depth, except .DS_Store, Thumbs.db, desktop.ini and names starting with ._ or ~$. Sorted by the UTF-16 code units of the paths; no path appears twice.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/file" }
+    },
+    "amends": {
+      "description": "null for version 1. For version N > 1: version N - 1 and the fingerprint of the signed version this one continues.",
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["version", "manifest"],
+          "properties": {
+            "version": { "$ref": "#/$defs/positiveInteger" },
+            "manifest": { "$ref": "#/$defs/sha256" }
+          },
+          "additionalProperties": true
+        }
+      ]
+    },
+    "reason": {
+      "description": "null for version 1. For version N > 1: the person's reason for the change, stored trimmed and never empty. Trimming removes leading and trailing characters that have the Unicode White_Space property, and U+FEFF. This is neither JavaScript's trim, which keeps U+0085, nor Rust's, which keeps U+FEFF.",
+      "type": ["string", "null"]
+    }
+  },
+  "if": { "properties": { "version": { "const": 1 } }, "required": ["version"] },
+  "then": { "properties": { "amends": { "type": "null" }, "reason": { "type": "null" } } },
+  "else": { "properties": { "amends": { "type": "object" }, "reason": { "type": "string", "pattern": "\\S" } } },
+  "additionalProperties": true,
+  "$defs": {
+    "ulid": {
+      "description": "A ULID: 26 characters of Crockford base32, uppercase.",
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "sha256": {
+      "description": "A SHA-256 in lowercase hex.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "date": {
+      "description": "A date, YYYY-MM-DD.",
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "positiveInteger": {
+      "description": "An integer. Canonical JSON writes no fraction, so 1.0 is an error even where a schema would accept it.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "account": {
+      "type": "object",
+      "required": ["account", "name"],
+      "properties": {
+        "account": {
+          "description": "The person's ConductScience account, or null when the laptop that signed had never been signed in.",
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "name": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": true
+    },
+    "file": {
+      "type": "object",
+      "required": ["path", "sha256", "size"],
+      "properties": {
+        "path": {
+          "description": "Relative to the entry folder, with / between segments, in Unicode NFC. No leading /, no backslash, and no empty, . or .. segment.",
+          "type": "string",
+          "pattern": "^(?!(?:.*/)?\\.{1,2}(?:/|$))[^/\\\\]+(?:/[^/\\\\]+)*$"
+        },
+        "sha256": { "$ref": "#/$defs/sha256", "description": "The SHA-256 of the file's raw bytes. Nothing is normalised first." },
+        "size": { "description": "The file's size in bytes.", "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
+      },
+      "additionalProperties": true
+    }
+  }
+}

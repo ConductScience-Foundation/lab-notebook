@@ -1,0 +1,17 @@
+services:
+  lab-notebook:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - LAB_NOTEBOOK_DATA_DIR=/app/.labnotebook
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - LOCAL_LLM_BASE_URL=${LOCAL_LLM_BASE_URL:-}
+      - CONDUCTSCIENCE_CLOUD_URL=${CONDUCTSCIENCE_CLOUD_URL:-}
+      - CONDUCTSCIENCE_API_KEY=${CONDUCTSCIENCE_API_KEY:-}
+    volumes:
+      - ./notebook-data:/app/.labnotebook
+    restart: unless-stopped

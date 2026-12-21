@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lab Notebook seal (one signature), format version 1",
+  "description": "One signature: a line of .research/lab-notebook/chains/<chain>.jsonl (design section 5.2). Each line is the seal's canonical JSON (RFC 8785) followed by one LF, and the seal hash is the SHA-256 of the line's bytes without that LF. A chain is the list of signatures made in one place; removing, editing or reordering a line breaks it. A schema cannot check three rules, which vectors/chain.json and vectors/check.json cover: seq counts up from 1 with no gaps; prev is the seal hash of the line before; and a sign or import seal's signer is the manifest's author.",
+  "type": "object",
+  "required": ["format", "chain", "seq", "prev", "kind", "entry", "version", "manifest", "signer", "meaning", "signedAt"],
+  "properties": {
+    "format": { "const": "conductscience.lab-notebook.seal/1" },
+    "chain": {
+      "description": "The chain's id, which is also its file name: web on conductscience.org, or a ULID for a chain a laptop started.",
+      "type": "string",
+      "pattern": "^(?:web|[0-9A-HJKMNP-TV-Z]{26})$"
+    },
+    "seq": { "$ref": "#/$defs/positiveInteger", "description": "Counts up from 1 in each chain, with no gaps." },
+    "prev": {
+      "description": "The seal hash of seq - 1 on this chain; null for seq 1.",
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/sha256" }]
+    },
+    "kind": {
+      "description": "sign: the author signs a version. witness: a second person says they read it. import: the person who imported a record from another system or from paper signs its version 1, which holds the record as the source last saved it (design section 5.7).",
+      "enum": ["sign", "witness", "import"]
+    },
+    "entry": { "$ref": "#/$defs/ulid" },
+    "version": { "$ref": "#/$defs/positiveInteger", "description": "The version of the entry signed or witnessed. An import seal's version is 1." },
+    "manifest": { "$ref": "#/$defs/sha256", "description": "The fingerprint of the version signed or witnessed." },
+    "signer": {
+      "description": "Who signed. A sign or import seal's signer is the manifest's author; a witness has an account, and it is not the author's.",
+      "type": "object",
+      "required": ["account", "name"],
+      "properties": {
+        "account": { "type": ["string", "null"], "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": true
+    },
+    "meaning": {
+      "description": "The statement the person agreed to, word for word. Each kind has its own.",
+      "enum": [
+        "I did this work, and this entry is an accurate record of it.",
+        "I have read and understood this entry.",
+        "I imported this record from another system. Its authors and dates come from that system."
+      ]
+    },
+    "signedAt": {
+      "description": "When the person signed: RFC 3339, UTC, with seconds and Z.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "kind": { "const": "sign" } }, "required": ["kind"] },
+      "then": { "properties": { "meaning": { "const": "I did this work, and this entry is an accurate record of it." } } }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "witness" } }, "required": ["kind"] },
+      "then": { "properties": { "meaning": { "const": "I have read and understood this entry." } } }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "import" } }, "required": ["kind"] },
+      "then": {
+        "properties": {
+          "meaning": { "const": "I imported this record from another system. Its authors and dates come from that system." },
+          "version": { "const": 1 }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "seq": { "const": 1 } }, "required": ["seq"] },
+      "then": { "properties": { "prev": { "type": "null" } } },
+      "else": { "properties": { "prev": { "type": "string" } } }
+    }
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "ulid": {
+      "description": "A ULID: 26 characters of Crockford base32, uppercase.",
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "sha256": {
+      "description": "A SHA-256 in lowercase hex.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "positiveInteger": {
+      "description": "An integer. Canonical JSON writes no fraction, so 1.0 is an error even where a schema would accept it.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lab Notebook timestamp, format version 1",
+  "description": "An outside timestamp for one seal (design section 5.6): a line of .research/lab-notebook/timestamps/<chain>.jsonl, written as canonical JSON (RFC 8785) followed by one LF, and read like a receipt line, with the same line problems. Its token is an RFC 3161 timestamp from an independent timestamp authority over the seal hash, so it shows that the seal, its manifest and every file the manifest names existed at the token's time. A seal's timestamp line is the first usable line with its seq; later lines with that seq are ignored. A schema cannot check the token: the Token rules of docs/plans/2026-11-07-lab-notebook-format-additions-plan.md say when one is valid, and vectors/timestamp.json tests them.",
+  "type": "object",
+  "required": ["format", "chain", "seq", "seal", "token"],
+  "properties": {
+    "format": { "const": "conductscience.lab-notebook.timestamp/1" },
+    "chain": {
+      "description": "The chain the seal is on, which is also the file's name: web, or a laptop chain's ULID. A line naming another chain is wrong-chain.",
+      "type": "string",
+      "pattern": "^(?:web|[0-9A-HJKMNP-TV-Z]{26})$"
+    },
+    "seq": {
+      "description": "The seal's seq on that chain.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "seal": {
+      "description": "The seal hash: SHA-256, lowercase hex, of the seal's line without its LF. A line naming another seal's hash gives the seal bad-timestamp.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "token": {
+      "description": "The DER-encoded TimeStampToken (RFC 3161), base64url without padding, of at most 65,536 bytes (87,382 characters). Its message imprint is the seal hash's 32 bytes, with SHA-256 as its hash algorithm. A token that is not base64url, or is not valid under the Token rules, gives the seal bad-timestamp.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "maxLength": 87382
+    }
+  },
+  "additionalProperties": true
+}

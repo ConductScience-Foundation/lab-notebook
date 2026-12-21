@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use ConductScience Lab Notebook or the .labitem.zip format in your research, please cite it using the metadata below."
+type: software
+title: "ConductScience Lab Notebook: Open-Source Scientific Manuscript Studio, Reproducible .labitem.zip Format, Multi-Kernel Figure Engine, and MCP Server"
+version: 0.1.0
+date-released: 2026-12-21
+license: Apache-2.0
+url: "https://conductscience.org/notebook"
+repository-code: "https://github.com/ConductScience-Foundation/lab-notebook"
+authors:
+  - family-names: "He"
+    given-names: "Shuhan"
+    orcid: "https://orcid.org/0000-0002-9902-5077"
+    affiliation: "ConductScience"
+  - name: "ConductScience Foundation"
+    website: "https://conductsciencefoundation.org"
+keywords:
+  - electronic-lab-notebook
+  - scientific-writing
+  - reproducible-research
+  - ro-crate
+  - data-visualization
+  - open-science
+  - mcp

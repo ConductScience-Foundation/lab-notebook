@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="ConductScience Lab Notebook - Open-Source Scientific Manuscript Studio and Electronic Lab Notebook">
+  <defs>
+    <linearGradient id="bg-l" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#F7F7FB"/>
+      <stop offset="100%" stop-color="#ECEEFF"/>
+    </linearGradient>
+    <linearGradient id="top-rule-l" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#141345"/>
+      <stop offset="58%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#0F6B4A"/>
+    </linearGradient>
+    <pattern id="grid-l" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#141345" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="320" rx="16" fill="url(#bg-l)" stroke="#DCDCE6" stroke-width="1.5"/>
+  <rect width="1200" height="320" rx="16" fill="url(#grid-l)"/>
+  <rect x="0" y="0" width="1200" height="5" rx="2" fill="url(#top-rule-l)"/>
+
+  <!-- Right-side structured notebook & .labitem.zip architecture card -->
+  <g transform="translate(792, 38)">
+    <rect x="0" y="0" width="352" height="244" rx="14" fill="#FFFFFF" stroke="#CFCFE0" stroke-width="1.2"/>
+    <rect x="0" y="0" width="352" height="36" rx="14" fill="#141345"/>
+    <rect x="0" y="22" width="352" height="14" fill="#141345"/>
+    <circle cx="18" cy="18" r="4" fill="#818CF8"/>
+    <text x="30" y="22" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="600" fill="#FFFFFF">lab-notebook  ·  .labitem.zip  ·  SHA-256</text>
+
+    <text x="16" y="58" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#57566E">STUDIO</text>
+    <text x="336" y="58" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="600" fill="#141345">IMRaD · Proposals · .docx · .tex</text>
+    <line x1="16" y1="70" x2="336" y2="70" stroke="#E4E4EC" stroke-width="1"/>
+
+    <text x="16" y="94" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#57566E">FIGURES</text>
+    <text x="336" y="94" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="600" fill="#4F46E5">Multi-Kernel SVG · 600 DPI · Table 1</text>
+    <line x1="16" y1="106" x2="336" y2="106" stroke="#E4E4EC" stroke-width="1"/>
+
+    <text x="16" y="130" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#57566E">PROVENANCE</text>
+    <text x="336" y="130" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="600" fill="#0F6B4A">Web Crypto Seal · RO-Crate · Git Diff</text>
+    <line x1="16" y1="142" x2="336" y2="142" stroke="#E4E4EC" stroke-width="1"/>
+
+    <text x="16" y="166" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#57566E">AI &amp; CLOUD</text>
+    <text x="336" y="166" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="600" fill="#141345">BYOK · Ollama · CiteGraph Cloud</text>
+    <line x1="16" y1="178" x2="336" y2="178" stroke="#E4E4EC" stroke-width="1"/>
+
+    <rect x="16" y="198" width="102" height="28" rx="14" fill="#EDF5EC" stroke="#B8DFC6" stroke-width="1"/>
+    <text x="67" y="216" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#0F5C3E">APACHE-2.0</text>
+
+    <rect x="126" y="198" width="102" height="28" rx="14" fill="#EFEFFD" stroke="#C7C5F5" stroke-width="1"/>
+    <text x="177" y="216" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#4F46E5">LOCAL + DOCKER</text>
+
+    <rect x="236" y="198" width="100" height="28" rx="14" fill="#F1F2FA" stroke="#CFCFE0" stroke-width="1"/>
+    <text x="286" y="216" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#141345">MCP SERVER</text>
+  </g>
+
+  <!-- Left-side title block -->
+  <text x="58" y="72" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="600" letter-spacing="1.2" fill="#4F46E5">CONDUCTSCIENCE FOUNDATION  ·  APACHE-2.0 OPEN STUDIO + CONTRACTS</text>
+  <text x="58" y="136" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="48" font-weight="700" letter-spacing="-1.4" fill="#13122A">lab-notebook</text>
+  <text x="58" y="178" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18.5" font-weight="400" fill="#3D3C52">Open-source scientific manuscript studio, structured assay tables,</text>
+  <text x="58" y="205" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18.5" font-weight="400" fill="#3D3C52">publication figure engine, and verifiable .labitem.zip archives.</text>
+
+  <line x1="58" y1="242" x2="748" y2="242" stroke="#D5D5E4" stroke-width="1"/>
+  <text x="58" y="272" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" fill="#57566E">Self-Hosted Studio  ·  CLI Verifier  ·  Stdio MCP  ·  Hosted Cloud: conductscience.org/notebook</text>
+</svg>
