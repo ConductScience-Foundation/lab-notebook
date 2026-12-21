@@ -1,6 +1,6 @@
 # ConductScience Notebook v1 Specification
 
-- **Version:** `1.1.0`
+- **Version:** `1.2.0`
 - **Date:** `2026-12-21`
 - **Canonical Route:** `https://conductscience.org/notebook` (permanent `308` redirect from legacy `/lab-notebook`)
 - **License:** `Apache-2.0` (open-source core) + hosted cloud (`https://conductscience.org/notebook`)
@@ -26,7 +26,21 @@ To replace eLabFTW, Chemotion, openBIS, RSpace, or Benchling as a daily Electron
 6. **Bidirectional `.eln` Consortium archive (`application/vnd.eln+zip` / RO-Crate 1.1) support** for direct migration from eLabFTW, Chemotion, RSpace, Kadi4Mat, and Benchling.
 7. **Lazy-loaded molecular biology and chemistry blocks** for plasmid maps, `.ab1` Sanger traces, 2D chemical structures, and reaction stoichiometry tables.
 
-This document specifies the on-disk vault, SQL index, `/api/notebook/*` and `notebook` CLI/MCP interfaces, three-column quiet UI rules, open-core boundary, and six-phase release plan.
+This document specifies the competitor comparison matrix, on-disk vault, SQL index, `/api/notebook/*` and `notebook` CLI/MCP interfaces, three-column quiet UI rules, open-core boundary, and six-phase release plan.
+
+### 1.1 Competitor Capability Matrix
+
+| Capability | eLabFTW (`AGPLv3`) | Chemotion ELN (`AGPLv3`) | openBIS (`Apache-2.0`) | SciNote (`MPL-2.0` core) | Benchling (`Proprietary SaaS`) | ConductScience Notebook (`v1.0`, `Apache-2.0`) |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Permissive Open-Source License** | AGPLv3 copyleft | AGPLv3 copyleft | Apache-2.0 (Java/PostgreSQL heavy stack) | Core MPL-2.0; Part 11 & add-ons commercial | Proprietary closed SaaS | **Apache-2.0** (plain `.notebook/` files + SQLite FTS5 or PostgreSQL) |
+| **Chronological Entries & Runnable SOPs** | Yes (experiments + templates) | Reaction/sample-centric | Collection/object hierarchy | Task/step workflow cards | Entries + protocols | **Yes** (`entry/1` + `protocol/1` batch reagent scaling, timers, deviations) |
+| **Ed25519 Hash-Chained Seals & Two-Person Witnessing** | Timestamped PDF/ZIP | Server DB audit log | Server audit log | Paid 21 CFR Part 11 tier | Paid enterprise tier | **Built into Apache-2.0 core** (`manifest/1` + Ed25519 `seal/1` + `HTTP 409` lock + `witness !== author`) |
+| **Zero-Leakage RFC 3161 Trusted Timestamps** | Yes (DigiCert / FreeTSA) | Optional | Plugin | Paid tier | No external RFC 3161 token export | **Built into Apache-2.0 core** (`timestamp/1` ASN.1 DER over 32-byte `sealHash` only) |
+| **Sample, Cryobox & Physical-mm QR Labels** | Database items + QR | Sample hierarchy + QR | Full LIMS storage | Inventory tables | Schemas, boxes, barcodes | **Yes** (`SAMP-`/`PLAS-`/`MICE-`/`CHEM-`/`EQUP-`, lineage DAG, slot lock, SVG cryovial QR sheets, mobile `/notebook/inventory/<CODE>`) |
+| **Molecular Biology & Reaction Stoichiometry** | External plugins | Strong organic chemistry (`Ketcher`, reactions, spectra) | Generic metadata | Basic/add-on | Strong molecular biology (`.gb`, `.ab1`, digests); weak synthesis | **Both built in** (`SequenceBlock` GenBank/FASTA/ABIF `.ab1` + 18 NEB digests AND `ReactionBlock` SMILES/Molfile V2000 + molar stoichiometry) |
+| **`.eln` Consortium (RO-Crate 1.1) Interchange** | Founding member (export/import) | Founding member (export/import) | Partial RO-Crate | Custom export | Proprietary lock-in (HTML/PDF/CSV ZIP) | **Bidirectional `.eln` RO-Crate 1.1 export & import + Benchling ZIP migration** |
+| **Bench-to-Manuscript Studio & Publication Figures** | None (export HTML/PDF) | ChemRxiv/repo export only | None | SciNote Manuscript add-on | None | **Native 1-click promotion** (`derivedFrom` SHA-256 provenance into IMRaD/Proposal Studio, 13 publication SVG/600-DPI figures, Table 1, 36,651 journal styles) |
+| **Zero-Dependency CLI & Agent MCP Server** | Python API library | REST API | Python `pyBIS` | REST API | Paid API / webhooks | **Built-in 0-dep `notebook` CLI & `notebook-mcp` stdio server** (human-only signing guard) |
 
 ---
 

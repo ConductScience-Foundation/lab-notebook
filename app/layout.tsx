@@ -3,9 +3,9 @@ import Link from 'next/link';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'ConductScience Lab Notebook (Open Source)',
+  title: 'ConductScience Notebook (Open Source)',
   description:
-    'Open-source scientific manuscript studio, reproducible .labitem.zip electronic lab notebook, publication figures and assay tables, and MCP server.',
+    'Open-source electronic lab notebook and scientific manuscript studio: signed experiment entries, SOP protocols, sample/cryobox QR inventory, RO-Crate 1.1 .eln interchange, publication figures, and MCP server.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -16,10 +16,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 text-sm">
           <div className="flex items-center gap-5">
             <Link href="/notebook" className="flex items-center gap-2 font-bold tracking-tight text-slate-950 no-underline">
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#4F46E5] text-xs font-bold text-white">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#4F46E5] text-[13px] font-bold text-white">
                 CS
               </span>
-              <span>ConductScience Lab Notebook</span>
+              <span>ConductScience Notebook</span>
             </Link>
             <nav className="hidden items-center gap-4 text-[13px] font-medium text-slate-600 sm:flex">
               <Link href="/notebook" className="hover:text-slate-950">

@@ -301,6 +301,15 @@ export function fromBase64Url(text: string): Uint8Array {
   return bytes;
 }
 
+export const canonicalizeJson = canonicalJson;
+export const encodeBase64Url = toBase64Url;
+export const decodeBase64Url = fromBase64Url;
+
+export async function exportPublicKeyBase64Url(publicKey: CryptoKey): Promise<string> {
+  const rawPub = new Uint8Array(await crypto.subtle.exportKey('raw', publicKey));
+  return toBase64Url(rawPub);
+}
+
 /**
  * Computes lowercase hex SHA-256 over raw bytes or UTF-8 string using Web Crypto.
  */

@@ -1,0 +1,692 @@
+/* ConductScience Notebook v1.0 Bench ELN Workspace Styles (DESIGN.md 1.3.1)
+ * Quiet Gallery Paper (#FFFFFF), Alabaster Rail (#FAFAFA), 1px Hairline Mist (#ECEEF2),
+ * ConductScience Indigo (#4F46E5), Verification Emerald (#15803D), Alert Crimson (#B91C1C).
+ * Zero colored top/left card stripes, zero nested card cages, explicit transitions only.
+ */
+
+.modeSegment {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  margin: 0 10px 10px;
+  padding: 3px;
+  background: #F0F2F5;
+  border: 1px solid #ECEEF2;
+  border-radius: 8px;
+}
+
+.modeBtn {
+  min-height: 32px;
+  padding: 4px 2px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #374151;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modeBtn:hover {
+  color: #111827;
+}
+
+.modeBtnActive {
+  background: #FFFFFF;
+  border-color: #D1D5DB;
+  color: #111827;
+  font-weight: 600;
+}
+
+.railSection {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 10px 12px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.railFilterSelect {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid #D1D5DB;
+  border-radius: 7px;
+  background: #FFFFFF;
+  color: #111827;
+  font-size: 13px;
+}
+
+.railGroupHeading {
+  margin: 8px 4px 2px;
+  color: #6B7280;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.railEntryRow {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.railEntryRow:hover {
+  background: #F0F2F5;
+}
+
+.railEntryRowActive {
+  background: #FFFFFF;
+  border-color: #D1D5DB;
+}
+
+.railEntryTitle {
+  color: #111827;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.railEntryRowActive .railEntryTitle {
+  font-weight: 600;
+}
+
+.railEntryMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: #6B7280;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.verifiedText {
+  color: #15803D;
+  font-weight: 600;
+}
+
+/* Center Sheet & Top Bar */
+.elnMainWrap {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: #FFFFFF;
+}
+
+.elnCenterCol {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  background: #FFFFFF;
+}
+
+.elnTopbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 20px;
+  border-bottom: 1px solid #ECEEF2;
+  background: #FFFFFF;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.elnTopbarLeft,
+.elnTopbarRight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.crumbText {
+  color: #111827;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.stateText {
+  color: #6B7280;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stateTextSigned {
+  color: #15803D;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.btnPrimary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 7px 14px;
+  border: 1px solid #4F46E5;
+  border-radius: 8px;
+  background: #4F46E5;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btnPrimary:hover:not(:disabled) {
+  background: #4338CA;
+  border-color: #4338CA;
+}
+
+.btnPrimary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btnNeutral {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 7px 12px;
+  border: 1px solid #D1D5DB;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #111827;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btnNeutral:hover {
+  background: #F0F2F5;
+}
+
+.btnNeutral.mobileRailToggle {
+  display: none;
+}
+
+.sheetContainer {
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 28px 28px 72px;
+}
+
+.entryH1Input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #111827;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  padding: 0;
+}
+
+.entryH1Static {
+  margin: 0;
+  color: #111827;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.metaSubline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  color: #6B7280;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.inlineDateInput {
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 1px solid #D1D5DB;
+  border-radius: 6px;
+  color: #111827;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.proofLedgerBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 10px 0;
+  border-top: 1px solid #ECEEF2;
+  border-bottom: 1px solid #ECEEF2;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.proofSignedLabel {
+  color: #15803D;
+  font-weight: 600;
+}
+
+.proofImportedLabel {
+  color: #6B7280;
+}
+
+/* Borderless Document Flow Blocks */
+.docBlock {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid #ECEEF2;
+}
+
+.blockHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.blockH2 {
+  margin: 0;
+  color: #111827;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.proseTextarea {
+  width: 100%;
+  min-height: 150px;
+  padding: 10px 12px;
+  border: 1px solid #D1D5DB;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #111827;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.proseTextarea:focus {
+  outline: 2px solid #4F46E5;
+  outline-offset: 1px;
+}
+
+.proseReadonly {
+  max-width: 65ch;
+  color: #111827;
+  font-size: 15px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+.mentionBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.mentionBtn {
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 1px solid #D1D5DB;
+  border-radius: 6px;
+  background: #FAFAFA;
+  color: #111827;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.mentionBtn:hover {
+  background: #EEF2FF;
+  border-color: #4F46E5;
+}
+
+/* Protocol Steps */
+.stepList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid #ECEEF2;
+}
+
+.stepItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 0;
+  border-bottom: 1px solid #ECEEF2;
+}
+
+.stepMainRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.stepCheckLabel {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex: 1;
+  min-height: 36px;
+  color: #111827;
+  font-size: 15px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.stepCheckbox {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: #4F46E5;
+  flex-shrink: 0;
+}
+
+.stepDoneText {
+  color: #6B7280;
+  text-decoration: line-through;
+}
+
+.stepTimerBtn {
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid #D1D5DB;
+  border-radius: 6px;
+  background: #FFFFFF;
+  color: #374151;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.deviationInput {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid #D1D5DB;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #111827;
+}
+
+/* Hairline Data Tables */
+.tableScroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.hairlineTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hairlineTable th {
+  padding: 9px 10px;
+  border-bottom: 1px solid #D1D5DB;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.hairlineTable td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #ECEEF2;
+  color: #111827;
+  vertical-align: middle;
+}
+
+.cellInput {
+  width: 100%;
+  min-width: 72px;
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 1px solid #E5E7EB;
+  border-radius: 5px;
+  background: #FFFFFF;
+  color: #111827;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cellInput:focus {
+  outline: 2px solid #4F46E5;
+  border-color: transparent;
+}
+
+/* Insert Dock */
+.insertBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid #ECEEF2;
+}
+
+/* Right Drawer (Verify Proof / Cryobox / Lineage) */
+.rightDrawer {
+  width: 410px;
+  flex-shrink: 0;
+  border-left: 1px solid #ECEEF2;
+  background: #FAFAFA;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.drawerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 52px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #ECEEF2;
+  background: #FFFFFF;
+}
+
+.drawerTitle {
+  margin: 0;
+  color: #111827;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.drawerBody {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hashMono {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 13px;
+  color: #374151;
+  word-break: break-all;
+}
+
+/* Segmented Filter Controls */
+.filterBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 220px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid #D1D5DB;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #111827;
+}
+
+.segmentedTabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid #ECEEF2;
+  border-radius: 8px;
+  background: #F0F2F5;
+}
+
+.segTab {
+  min-height: 34px;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.segTabActive {
+  background: #FFFFFF;
+  border-color: #D1D5DB;
+  color: #111827;
+  font-weight: 600;
+}
+
+/* Cryobox SVG Well Grid */
+.cryoGrid {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  background: #FFFFFF;
+  border: 1px solid #ECEEF2;
+  border-radius: 8px;
+}
+
+.cryoWell {
+  aspect-ratio: 1 / 1;
+  min-height: 28px;
+  border: 1px solid #D1D5DB;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #6B7280;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.cryoWellOccupied {
+  background: #4F46E5;
+  border-color: #4F46E5;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.cryoWellSelected {
+  outline: 2px solid #111827;
+  outline-offset: 2px;
+}
+
+@media (max-width: 1023px) {
+  .rightDrawer {
+    position: fixed;
+    top: 56px;
+    right: 0;
+    bottom: 0;
+    width: min(100vw, 400px);
+    z-index: 50;
+    box-shadow: -8px 0 24px rgba(17, 24, 39, 0.12);
+  }
+
+  .sheetContainer {
+    padding: 20px 16px 64px;
+  }
+
+  .btnNeutral.mobileRailToggle {
+    display: inline-flex;
+  }
+
+  .modeBtn,
+  .btnPrimary,
+  .btnNeutral,
+  .stepTimerBtn,
+  .segTab,
+  .mentionBtn,
+  .cryoWell,
+  .railFilterSelect,
+  .inlineDateInput,
+  .deviationInput,
+  .cellInput,
+  .searchInput,
+  .stepCheckLabel,
+  .entryH1Input {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modeBtn,
+  .railEntryRow,
+  .btnPrimary,
+  .btnNeutral {
+    transition: none;
+  }
+}

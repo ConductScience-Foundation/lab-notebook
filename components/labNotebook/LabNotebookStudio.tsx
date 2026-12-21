@@ -140,6 +140,33 @@ import {
   type CryptoSealEnvelope,
 } from '@/lib/labNotebook/cryptoSeal';
 import { CollaborateModal, type CollaboratorRole } from './CollaborateModal';
+import elnStyles from './elnWorkspace.module.css';
+import ElnEntriesWorkspace from './ElnEntriesWorkspace';
+import ElnProtocolsWorkspace from './ElnProtocolsWorkspace';
+import ElnInventoryWorkspace from './ElnInventoryWorkspace';
+import {
+  ENTRY_FORMAT,
+  STARTER_PROTOCOL_TEMPLATES,
+  amendBenchEntry,
+  applySignedEntryStockDeductions,
+  buildDefaultRegistryEntities,
+  buildDefaultStorageBoxes,
+  generateUlid,
+  instantiateProtocolToEntry,
+  promoteEntriesToManuscript,
+  signBenchEntry,
+  slugifyEntryTitle,
+  witnessBenchEntry,
+  type BenchEntry,
+  type ProtocolTemplate,
+  type RegistryEntity,
+  type StorageBox,
+} from '@/lib/labNotebook/elnDomain';
+import {
+  exportProjectToElnZip,
+  importElnOrCompetitorZip,
+} from '@/lib/labNotebook/elnArchiveBridge';
+import type { TimestampContractRecord } from '@/lib/labNotebook/rfc3161';
 import { RichSectionEditor } from './RichSectionEditor';
 import { labNotebookAppUrl } from '@/lib/platform/labNotebookUrl';
 import {
@@ -4376,6 +4403,524 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
     saveSubmissionHandoffDraft(doc);
   };
 
+  // --- ConductScience Notebook v1.0 Bench ELN State (Entries | Protocols | Inventory | Papers) ---
+  type WorkspaceTopMode = 'entries' | 'protocols' | 'inventory' | 'papers';
+  const ELN_LOCAL_KEY = 'cs.notebook.eln.v1';
+
+  const defaultAuthorAccount = useMemo(
+    () => ({
+      account:
+        seed.isSignedIn && doc.authorEntries?.[0]?.email
+          ? doc.authorEntries[0].email.trim()
+          : null,
+      name: (doc.authors || seed.authors || 'Lab Researcher').split(',')[0].trim() || 'Lab Researcher',
+    }),
+    [doc.authorEntries, doc.authors, seed.authors, seed.isSignedIn]
+  );
+
+  const [workspaceMode, setWorkspaceMode] = useState<WorkspaceTopMode>('papers');
+  const [elnProtocols, setElnProtocols] = useState<ProtocolTemplate[]>(() => [
+    ...STARTER_PROTOCOL_TEMPLATES,
+  ]);
+  const [activeElnProtocolId, setActiveElnProtocolId] = useState<string>(
+    STARTER_PROTOCOL_TEMPLATES[0].id
+  );
+  const [elnEntities, setElnEntities] = useState<RegistryEntity[]>(() =>
+    buildDefaultRegistryEntities()
+  );
+  const [elnBoxes, setElnBoxes] = useState<StorageBox[]>(() => buildDefaultStorageBoxes());
+  const [activeElnBoxFilter, setActiveElnBoxFilter] = useState<string | null>(null);
+  const [elnEntries, setElnEntries] = useState<BenchEntry[]>(() => {
+    const starter = instantiateProtocolToEntry({
+      protocol: STARTER_PROTOCOL_TEMPLATES[0],
+      scaleFactor: 1,
+      author: {
+        account: null,
+        name: (seed.authors || 'Lab Researcher').split(',')[0].trim() || 'Lab Researcher',
+      },
+      projectSlug: 'hippocampal-synaptic-study',
+      workDate: '2026-12-21',
+      customTitle: 'CA1 Whole-Cell AMPA/NMDA EPSC Run 01',
+    });
+    return [
+      {
+        ...starter,
+        bodyMarkdown:
+          'Objective: Measure baseline AMPA/NMDA evoked EPSC amplitude in dorsal CA1 pyramidal neurons from @SAMP-0001 (@MICE-0001 cohort) perfused with oxygenated @CHEM-0001.\n\nObservations: Stable whole-cell configurations achieved across 4 cells with series resistance drift below 12%.',
+        assayTables: [
+          {
+            id: 'tbl-ca1-epsc',
+            code: 'ASSAY-1',
+            title: 'CA1 Pyramidal Evoked EPSC Measurements',
+            headers: ['Cell ID', 'Peak EPSC (pA)', 'SD (pA)', 'Rs (MOhm)', 'Included'],
+            rows: [
+              ['CA1-Cell-01', '184.5', '14.2', '13.4', 'Yes'],
+              ['CA1-Cell-02', '212.0', '16.8', '11.9', 'Yes'],
+              ['CA1-Cell-03', '196.2', '12.5', '14.8', 'Yes'],
+              ['CA1-Cell-04', '142.8', '11.0', '15.2', 'Yes'],
+            ],
+          },
+        ],
+      },
+    ];
+  });
+  const [activeElnEntryId, setActiveElnEntryId] = useState<string>('');
+  const [showAllElnLedger, setShowAllElnLedger] = useState<boolean>(false);
+  const [elnStatusFilter, setElnStatusFilter] = useState<'all' | 'draft' | 'signed' | 'witnessed'>(
+    'all'
+  );
+  const [elnBlobBytesCache, setElnBlobBytesCache] = useState<Map<string, Uint8Array>>(
+    () => new Map()
+  );
+  const elnImportInputRef = useRef<HTMLInputElement | null>(null);
+  const elnHydratedRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const urlMode = sp.get('mode');
+      if (
+        urlMode === 'entries' ||
+        urlMode === 'protocols' ||
+        urlMode === 'inventory' ||
+        urlMode === 'papers'
+      ) {
+        setWorkspaceMode(urlMode);
+      }
+      const urlEntry = sp.get('entry');
+      if (urlEntry) {
+        setActiveElnEntryId(urlEntry);
+      }
+    } catch {
+      // Ignore malformed URL query
+    }
+
+    try {
+      const raw = window.localStorage.getItem(ELN_LOCAL_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as {
+          entries?: BenchEntry[];
+          protocols?: ProtocolTemplate[];
+          entities?: RegistryEntity[];
+          boxes?: StorageBox[];
+        };
+        if (Array.isArray(parsed.entries) && parsed.entries.length > 0) {
+          setElnEntries(parsed.entries);
+        }
+        if (Array.isArray(parsed.protocols) && parsed.protocols.length > 0) {
+          setElnProtocols(parsed.protocols);
+        }
+        if (Array.isArray(parsed.entities) && parsed.entities.length > 0) {
+          setElnEntities(parsed.entities);
+        }
+        if (Array.isArray(parsed.boxes) && parsed.boxes.length > 0) {
+          setElnBoxes(parsed.boxes);
+        }
+      }
+    } catch {
+      // Ignore storage read restrictions
+    }
+    elnHydratedRef.current = true;
+
+    if (!window.location.pathname.includes('notebook')) return;
+
+    let cancelled = false;
+    void Promise.all([
+      fetch('/api/notebook/entries').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch('/api/notebook/protocols').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch('/api/notebook/registry/entities').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch('/api/notebook/registry/boxes').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ]).then(([entriesRes, protosRes, entsRes, boxesRes]) => {
+      if (cancelled) return;
+      if (entriesRes && Array.isArray(entriesRes.entries) && entriesRes.entries.length > 0) {
+        setElnEntries((prev) => {
+          const byId = new Map(prev.map((e) => [e.id, e]));
+          for (const rem of entriesRes.entries as BenchEntry[]) byId.set(rem.id, rem);
+          return Array.from(byId.values()).sort((a, b) => b.workDate.localeCompare(a.workDate));
+        });
+      }
+      if (protosRes && Array.isArray(protosRes.protocols) && protosRes.protocols.length > 0) {
+        setElnProtocols((prev) => {
+          const byId = new Map(prev.map((p) => [p.id, p]));
+          for (const rem of protosRes.protocols as ProtocolTemplate[]) byId.set(rem.id, rem);
+          return Array.from(byId.values());
+        });
+      }
+      if (entsRes && Array.isArray(entsRes.entities) && entsRes.entities.length > 0) {
+        setElnEntities((prev) => {
+          const byCode = new Map(prev.map((e) => [e.code.toUpperCase(), e]));
+          for (const rem of entsRes.entities as RegistryEntity[]) {
+            byCode.set(rem.code.toUpperCase(), rem);
+          }
+          return Array.from(byCode.values());
+        });
+      }
+      if (boxesRes && Array.isArray(boxesRes.boxes) && boxesRes.boxes.length > 0) {
+        setElnBoxes((prev) => {
+          const byCode = new Map(prev.map((b) => [b.code.toUpperCase(), b]));
+          for (const rem of boxesRes.boxes as StorageBox[]) {
+            byCode.set(rem.code.toUpperCase(), rem);
+          }
+          return Array.from(byCode.values());
+        });
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!elnHydratedRef.current || typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem(
+        ELN_LOCAL_KEY,
+        JSON.stringify({
+          entries: elnEntries,
+          protocols: elnProtocols,
+          entities: elnEntities,
+          boxes: elnBoxes,
+        })
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [elnEntries, elnProtocols, elnEntities, elnBoxes]);
+
+  const switchWorkspaceMode = useCallback((nextMode: WorkspaceTopMode) => {
+    setWorkspaceMode(nextMode);
+    setMobileNavOpen(false);
+    if (typeof window !== 'undefined' && window.location.pathname.includes('notebook')) {
+      try {
+        const url = new URL(window.location.href);
+        if (nextMode === 'papers') {
+          url.searchParams.delete('mode');
+        } else {
+          url.searchParams.set('mode', nextMode);
+        }
+        window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+      } catch {
+        // Ignore history state errors
+      }
+    }
+  }, []);
+
+  const activeElnEntry = useMemo(
+    () => elnEntries.find((e) => e.id === activeElnEntryId) ?? elnEntries[0] ?? null,
+    [elnEntries, activeElnEntryId]
+  );
+
+  const activeElnProtocol = useMemo(
+    () => elnProtocols.find((p) => p.id === activeElnProtocolId) ?? elnProtocols[0] ?? null,
+    [elnProtocols, activeElnProtocolId]
+  );
+
+  const filteredRailEntries = useMemo(
+    () =>
+      elnEntries.filter((e) =>
+        elnStatusFilter === 'all' ? true : e.state === elnStatusFilter
+      ),
+    [elnEntries, elnStatusFilter]
+  );
+
+  const syncEntryToServer = useCallback((entryToSave: BenchEntry) => {
+    if (typeof window === 'undefined' || !window.location.pathname.includes('notebook')) return;
+    void fetch(`/api/notebook/entries/${encodeURIComponent(entryToSave.id)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ entry: entryToSave }),
+    }).catch(() => null);
+  }, []);
+
+  const handleCreateBlankElnEntry = () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const title = `Bench Experiment (${today})`;
+    const created: BenchEntry = {
+      format: ENTRY_FORMAT,
+      id: generateUlid(),
+      projectSlug: slugifyEntryTitle(doc.title || 'general-lab'),
+      slug: slugifyEntryTitle(title),
+      title,
+      workDate: today,
+      author: defaultAuthorAccount,
+      template: 'blank-entry',
+      tags: [],
+      state: 'draft',
+      currentVersion: 1,
+      bodyMarkdown: 'Objective:\n\nProcedure & observations:\n',
+      materials: [],
+      assayTables: [],
+      attachments: [],
+      sequences: [],
+      reactions: [],
+      figures: [],
+      versions: [],
+      updatedAt: new Date().toISOString(),
+    };
+    setElnEntries((prev) => [created, ...prev]);
+    setActiveElnEntryId(created.id);
+    setShowAllElnLedger(false);
+    switchWorkspaceMode('entries');
+    syncEntryToServer(created);
+  };
+
+  const handleUpdateElnEntry = (updated: BenchEntry) => {
+    const stamped: BenchEntry = { ...updated, updatedAt: new Date().toISOString() };
+    setElnEntries((prev) => prev.map((e) => (e.id === stamped.id ? stamped : e)));
+    syncEntryToServer(stamped);
+  };
+
+  const handleStoreElnBlobBytes = async (
+    sha256: string,
+    bytes: Uint8Array,
+    fileName: string,
+    mediaType: string
+  ) => {
+    setElnBlobBytesCache((prev) => {
+      const next = new Map(prev);
+      next.set(sha256, bytes);
+      return next;
+    });
+    if (typeof window !== 'undefined' && window.location.pathname.includes('notebook')) {
+      const fd = new FormData();
+      fd.append('file', new Blob([new Uint8Array(bytes)], { type: mediaType }), fileName);
+      await fetch('/api/notebook/blobs', { method: 'POST', body: fd }).catch(() => null);
+    }
+  };
+
+  const handleSignActiveElnEntry = async () => {
+    if (!activeElnEntry || activeElnEntry.state !== 'draft') return;
+    try {
+      const { entry: signed, versionRecord } = await signBenchEntry({
+        entry: activeElnEntry,
+        signer: defaultAuthorAccount,
+      });
+      const deductedEntities = applySignedEntryStockDeductions(
+        signed,
+        versionRecord.version,
+        elnEntities
+      );
+      setElnEntities(deductedEntities);
+      setElnEntries((prev) => prev.map((e) => (e.id === signed.id ? signed : e)));
+      syncEntryToServer(signed);
+
+      // Request zero-leakage RFC 3161 trusted timestamp over 32-byte sealHash when server is reachable
+      if (typeof window !== 'undefined' && window.location.pathname.includes('notebook')) {
+        const tsRes = await fetch(
+          `/api/notebook/entries/${encodeURIComponent(signed.id)}/timestamp`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              version: versionRecord.version,
+              sealHash: versionRecord.signEnvelope.sealHash,
+            }),
+          }
+        )
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null);
+
+        if (tsRes?.entry) {
+          setElnEntries((prev) =>
+            prev.map((e) => (e.id === signed.id ? (tsRes.entry as BenchEntry) : e))
+          );
+        } else if (tsRes?.timestampRecord) {
+          const tsRec = tsRes.timestampRecord as TimestampContractRecord;
+          const authKind: 'external-rfc3161' | 'local-fallback' =
+            tsRes.authority === 'external-rfc3161' ? 'external-rfc3161' : 'local-fallback';
+          setElnEntries((prev) =>
+            prev.map((e) => {
+              if (e.id !== signed.id) return e;
+              const nextVers = e.versions.map((v) =>
+                v.version === versionRecord.version
+                  ? {
+                      ...v,
+                      timestampRecord: tsRec,
+                      timestampGenTimeIso:
+                        (tsRes.genTimeIso as string | undefined) || new Date().toISOString(),
+                      timestampAuthority: authKind,
+                    }
+                  : v
+              );
+              return { ...e, versions: nextVers };
+            })
+          );
+        }
+      }
+      dispatch({
+        type: 'setBanner',
+        text: `Signed and locked ${signed.title} (v${versionRecord.version}, manifest SHA-256 ${versionRecord.manifestHash.slice(0, 12)}).`,
+      });
+    } catch (err) {
+      dispatch({
+        type: 'setBanner',
+        text: err instanceof Error ? err.message : 'Unable to sign entry.',
+      });
+    }
+  };
+
+  const handleWitnessActiveElnEntry = async (witnessName: string, witnessEmail: string) => {
+    if (!activeElnEntry) return;
+    const { entry: witnessed } = await witnessBenchEntry({
+      entry: activeElnEntry,
+      witness: {
+        account: witnessEmail.trim() || null,
+        name: witnessName.trim(),
+      },
+    });
+    setElnEntries((prev) => prev.map((e) => (e.id === witnessed.id ? witnessed : e)));
+    if (typeof window !== 'undefined' && window.location.pathname.includes('notebook')) {
+      void fetch(`/api/notebook/entries/${encodeURIComponent(witnessed.id)}/witness`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ entry: witnessed }),
+      }).catch(() => null);
+    }
+    dispatch({
+      type: 'setBanner',
+      text: `Recorded independent two-person witness countersignature by ${witnessName.trim()}.`,
+    });
+  };
+
+  const handleAmendActiveElnEntry = (reason: string) => {
+    if (!activeElnEntry) return;
+    try {
+      const amended = amendBenchEntry(activeElnEntry, reason);
+      setElnEntries((prev) => prev.map((e) => (e.id === amended.id ? amended : e)));
+      syncEntryToServer(amended);
+      dispatch({
+        type: 'setBanner',
+        text: `Opened editable v${amended.currentVersion} amendment linked to v${amended.currentVersion - 1} manifest.`,
+      });
+    } catch (err) {
+      dispatch({
+        type: 'setBanner',
+        text: err instanceof Error ? err.message : 'Unable to amend entry.',
+      });
+    }
+  };
+
+  const handleStartProtocolRun = (protocol: ProtocolTemplate, scaleFactor: number) => {
+    const instantiated = instantiateProtocolToEntry({
+      protocol,
+      scaleFactor,
+      author: defaultAuthorAccount,
+      projectSlug: slugifyEntryTitle(doc.title || 'general-lab'),
+    });
+    setElnEntries((prev) => [instantiated, ...prev]);
+    setActiveElnEntryId(instantiated.id);
+    setShowAllElnLedger(false);
+    switchWorkspaceMode('entries');
+    syncEntryToServer(instantiated);
+    dispatch({
+      type: 'setBanner',
+      text: `Started "${protocol.title}" run at ${scaleFactor}x reagent scale.`,
+    });
+  };
+
+  const handleSaveNewProtocol = (created: ProtocolTemplate) => {
+    setElnProtocols((prev) => [created, ...prev]);
+    setActiveElnProtocolId(created.id);
+    if (typeof window !== 'undefined' && window.location.pathname.includes('notebook')) {
+      void fetch('/api/notebook/protocols', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ protocol: created }),
+      }).catch(() => null);
+    }
+    dispatch({ type: 'setBanner', text: `Saved reusable SOP "${created.title}".` });
+  };
+
+  const handlePromoteEntriesToPaper = (entriesToPromote: ReadonlyArray<BenchEntry>) => {
+    if (entriesToPromote.length === 0) return;
+    const promoted = promoteEntriesToManuscript({
+      entries: entriesToPromote,
+      manuscript: doc,
+    });
+    dispatch({
+      type: 'patchDocMeta',
+      patch: {
+        sections: promoted.manuscript.sections,
+        tables: promoted.manuscript.tables,
+        figures: promoted.manuscript.figures,
+      },
+    });
+    dispatch({ type: 'setView', view: 'editor' });
+    dispatch({ type: 'setBanner', text: promoted.summaryBanner });
+    switchWorkspaceMode('papers');
+  };
+
+  const handleExportElnArchive = async () => {
+    try {
+      const { zipBytes, fileName } = await exportProjectToElnZip({
+        projectSlug: slugifyEntryTitle(doc.title || 'conductscience-notebook'),
+        projectTitle: doc.title || 'ConductScience Notebook Project',
+        entries: elnEntries,
+        entities: elnEntities,
+        blobBytesBySha256: elnBlobBytesCache,
+      });
+      const blob = new Blob([new Uint8Array(zipBytes)], {
+        type: 'application/vnd.eln+zip',
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      URL.revokeObjectURL(url);
+      dispatch({
+        type: 'setBanner',
+        text: `Exported RO-Crate 1.1 .eln archive (${fileName}) with manifest and seal proofs.`,
+      });
+    } catch (err) {
+      dispatch({
+        type: 'setBanner',
+        text: err instanceof Error ? err.message : 'Unable to export .eln archive.',
+      });
+    }
+  };
+
+  const handleImportElnArchive = async (file: File) => {
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const res = await importElnOrCompetitorZip({
+        zipBytes: bytes,
+        archiveName: file.name,
+        importer: defaultAuthorAccount,
+        projectSlug: slugifyEntryTitle(doc.title || 'imported-lab'),
+      });
+      if (res.extractedBlobs.size > 0) {
+        setElnBlobBytesCache((prev) => {
+          const next = new Map(prev);
+          for (const [sha, b] of res.extractedBlobs.entries()) next.set(sha, b);
+          return next;
+        });
+      }
+      if (res.entries.length > 0) {
+        setElnEntries((prev) => [...res.entries, ...prev]);
+        setActiveElnEntryId(res.entries[0].id);
+        for (const importedEntry of res.entries) syncEntryToServer(importedEntry);
+      }
+      if (res.entities.length > 0) {
+        setElnEntities((prev) => {
+          const byCode = new Map(prev.map((e) => [e.code.toUpperCase(), e]));
+          for (const ent of res.entities) byCode.set(ent.code.toUpperCase(), ent);
+          return Array.from(byCode.values());
+        });
+      }
+      setShowAllElnLedger(false);
+      switchWorkspaceMode('entries');
+      dispatch({ type: 'setBanner', text: res.summary });
+    } catch (err) {
+      dispatch({
+        type: 'setBanner',
+        text: err instanceof Error ? err.message : 'Unable to import .eln or ZIP archive.',
+      });
+    }
+  };
+
   return (
     <div className={styles.shell}>
       {mobileNavOpen && (
@@ -4433,6 +4978,251 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
               <kbd className={styles.kbd}>Ctrl K</kbd>
             </button>
 
+            <div
+              role='tablist'
+              aria-label='Notebook workspace mode'
+              className={elnStyles.modeSegment}
+            >
+              <button
+                type='button'
+                role='tab'
+                aria-selected={workspaceMode === 'entries'}
+                className={`${elnStyles.modeBtn} ${
+                  workspaceMode === 'entries' ? elnStyles.modeBtnActive : ''
+                }`}
+                onClick={() => switchWorkspaceMode('entries')}
+              >
+                Entries
+              </button>
+              <button
+                type='button'
+                role='tab'
+                aria-selected={workspaceMode === 'protocols'}
+                className={`${elnStyles.modeBtn} ${
+                  workspaceMode === 'protocols' ? elnStyles.modeBtnActive : ''
+                }`}
+                onClick={() => switchWorkspaceMode('protocols')}
+              >
+                Protocols
+              </button>
+              <button
+                type='button'
+                role='tab'
+                aria-selected={workspaceMode === 'inventory'}
+                className={`${elnStyles.modeBtn} ${
+                  workspaceMode === 'inventory' ? elnStyles.modeBtnActive : ''
+                }`}
+                onClick={() => switchWorkspaceMode('inventory')}
+              >
+                Inventory
+              </button>
+              <button
+                type='button'
+                role='tab'
+                aria-selected={workspaceMode === 'papers'}
+                className={`${elnStyles.modeBtn} ${
+                  workspaceMode === 'papers' ? elnStyles.modeBtnActive : ''
+                }`}
+                onClick={() => switchWorkspaceMode('papers')}
+              >
+                Papers
+              </button>
+            </div>
+
+            <input
+              ref={elnImportInputRef}
+              type='file'
+              accept='.eln,.zip,application/zip,application/vnd.eln+zip'
+              hidden
+              aria-label='Import .eln RO-Crate or Benchling ZIP archive'
+              onChange={(event) => {
+                const file = event.target.files?.[0] ?? null;
+                if (file) void handleImportElnArchive(file);
+                event.currentTarget.value = '';
+              }}
+            />
+
+            {workspaceMode === 'entries' && (
+              <div className={elnStyles.railSection}>
+                <button
+                  type='button'
+                  className={styles.newBtn}
+                  style={{ margin: 0 }}
+                  onClick={handleCreateBlankElnEntry}
+                >
+                  <span className={styles.plusRing} aria-hidden='true'>+</span>
+                  <span>New entry</span>
+                </button>
+                <button
+                  type='button'
+                  className={styles.importBtn}
+                  style={{ margin: 0 }}
+                  onClick={() => elnImportInputRef.current?.click()}
+                >
+                  <span className={styles.navIcon} aria-hidden='true'>⇪</span>
+                  <span>Import .eln or .zip</span>
+                </button>
+                <select
+                  aria-label='Filter entries by status'
+                  className={elnStyles.railFilterSelect}
+                  value={elnStatusFilter}
+                  onChange={(e) =>
+                    setElnStatusFilter(
+                      e.target.value as 'all' | 'draft' | 'signed' | 'witnessed'
+                    )
+                  }
+                >
+                  <option value='all'>All entries ({elnEntries.length})</option>
+                  <option value='draft'>Drafts</option>
+                  <option value='signed'>Signed</option>
+                  <option value='witnessed'>Witnessed</option>
+                </select>
+
+                <div className={elnStyles.railGroupHeading}>Chronological Log</div>
+                {filteredRailEntries.map((item) => {
+                  const isActive = !showAllElnLedger && activeElnEntry?.id === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type='button'
+                      className={`${elnStyles.railEntryRow} ${
+                        isActive ? elnStyles.railEntryRowActive : ''
+                      }`}
+                      onClick={() => {
+                        setActiveElnEntryId(item.id);
+                        setShowAllElnLedger(false);
+                        setMobileNavOpen(false);
+                      }}
+                    >
+                      <span className={elnStyles.railEntryTitle}>{item.title}</span>
+                      <span className={elnStyles.railEntryMeta}>
+                        <span>{item.workDate}</span>
+                        <span className={item.state !== 'draft' ? elnStyles.verifiedText : ''}>
+                          {item.state === 'witnessed'
+                            ? `v${item.currentVersion} Witnessed`
+                            : item.state === 'signed'
+                              ? `v${item.currentVersion} Signed`
+                              : 'Draft'}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+
+                <div style={{ marginTop: 'auto', paddingTop: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <button
+                    type='button'
+                    className={styles.importBtn}
+                    style={{ margin: 0 }}
+                    onClick={() => {
+                      setShowAllElnLedger((v) => !v);
+                      setMobileNavOpen(false);
+                    }}
+                  >
+                    <span>All entries ledger ({elnEntries.length})</span>
+                  </button>
+                  <button
+                    type='button'
+                    className={styles.importBtn}
+                    style={{ margin: 0 }}
+                    onClick={() => void handleExportElnArchive()}
+                  >
+                    <span>Export .eln archive</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {workspaceMode === 'protocols' && (
+              <div className={elnStyles.railSection}>
+                {activeElnProtocol && (
+                  <button
+                    type='button'
+                    className={styles.newBtn}
+                    style={{ margin: 0 }}
+                    onClick={() => handleStartProtocolRun(activeElnProtocol, 1)}
+                  >
+                    <span className={styles.plusRing} aria-hidden='true'>+</span>
+                    <span>Run selected SOP</span>
+                  </button>
+                )}
+                <div className={elnStyles.railGroupHeading}>
+                  Protocol Library ({elnProtocols.length})
+                </div>
+                {elnProtocols.map((proto) => {
+                  const isActive = activeElnProtocol?.id === proto.id;
+                  return (
+                    <button
+                      key={proto.id}
+                      type='button'
+                      className={`${elnStyles.railEntryRow} ${
+                        isActive ? elnStyles.railEntryRowActive : ''
+                      }`}
+                      onClick={() => {
+                        setActiveElnProtocolId(proto.id);
+                        setMobileNavOpen(false);
+                      }}
+                    >
+                      <span className={elnStyles.railEntryTitle}>{proto.title}</span>
+                      <span className={elnStyles.railEntryMeta}>
+                        <span>{proto.category}</span>
+                        <span>v{proto.version}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {workspaceMode === 'inventory' && (
+              <div className={elnStyles.railSection}>
+                <button
+                  type='button'
+                  className={`${elnStyles.railEntryRow} ${
+                    activeElnBoxFilter === null ? elnStyles.railEntryRowActive : ''
+                  }`}
+                  onClick={() => {
+                    setActiveElnBoxFilter(null);
+                    setMobileNavOpen(false);
+                  }}
+                >
+                  <span className={elnStyles.railEntryTitle}>All registered items</span>
+                  <span className={elnStyles.railEntryMeta}>
+                    <span>Workspace registry</span>
+                    <span>{elnEntities.length}</span>
+                  </span>
+                </button>
+
+                <div className={elnStyles.railGroupHeading}>Freezer Cryoboxes</div>
+                {elnBoxes.map((box) => {
+                  const isActive = activeElnBoxFilter === box.code;
+                  return (
+                    <button
+                      key={box.id}
+                      type='button'
+                      className={`${elnStyles.railEntryRow} ${
+                        isActive ? elnStyles.railEntryRowActive : ''
+                      }`}
+                      onClick={() => {
+                        setActiveElnBoxFilter(box.code);
+                        setMobileNavOpen(false);
+                      }}
+                    >
+                      <span className={elnStyles.railEntryTitle}>{box.title}</span>
+                      <span className={elnStyles.railEntryMeta}>
+                        <span>{box.freezerName}</span>
+                        <span>
+                          {box.slots.length}/{box.rows * box.cols}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {workspaceMode === 'papers' && (
+              <>
             <button
               type='button'
               className={styles.newBtn}
@@ -4469,6 +5259,23 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
               <span className={styles.navIcon} aria-hidden='true'>⇪</span>
               <span>Import file or dataset</span>
             </button>
+
+            {elnEntries.length > 0 && (
+              <button
+                type='button'
+                className={styles.importBtn}
+                onClick={() => {
+                  setMobileNavOpen(false);
+                  const signedEntries = elnEntries.filter((e) => e.state !== 'draft');
+                  handlePromoteEntriesToPaper(
+                    signedEntries.length > 0 ? signedEntries : [elnEntries[0]]
+                  );
+                }}
+              >
+                <span className={styles.navIcon} aria-hidden='true'>⊕</span>
+                <span>Insert from entries ({elnEntries.length})</span>
+              </button>
+            )}
 
             <nav className={styles.navList} aria-label='Workspace'>
               <button
@@ -4720,11 +5527,122 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
                 </button>
               )}
             </div>
+              </>
+            )}
           </>
         )}
       </aside>
 
-      {/* Main Workspace */}
+      {/* Bench ELN Modes (Entries | Protocols | Inventory) */}
+      {workspaceMode === 'entries' && activeElnEntry && (
+        <div className={styles.workspace}>
+          {state.statusBanner && (
+            <div className={styles.banner} role='status'>
+              <span>{state.statusBanner}</span>
+              <button
+                type='button'
+                className={styles.linkBtn}
+                onClick={() => dispatch({ type: 'setBanner', text: '' })}
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+          <ElnEntriesWorkspace
+            entry={activeElnEntry}
+            allEntries={elnEntries}
+            registryEntities={elnEntities}
+            blobBytesCache={elnBlobBytesCache}
+            showAllLedger={showAllElnLedger}
+            onToggleAllLedger={setShowAllElnLedger}
+            onSelectEntry={(id) => setActiveElnEntryId(id)}
+            onUpdateEntry={handleUpdateElnEntry}
+            onStoreBlobBytes={handleStoreElnBlobBytes}
+            onSignEntry={handleSignActiveElnEntry}
+            onWitnessEntry={handleWitnessActiveElnEntry}
+            onAmendEntry={handleAmendActiveElnEntry}
+            onPromoteToPaper={handlePromoteEntriesToPaper}
+            onExportEln={() => void handleExportElnArchive()}
+            onImportElnFile={handleImportElnArchive}
+            onToggleMobileRail={() => setMobileNavOpen((prev) => !prev)}
+          />
+        </div>
+      )}
+
+      {workspaceMode === 'protocols' && activeElnProtocol && (
+        <div className={styles.workspace}>
+          {state.statusBanner && (
+            <div className={styles.banner} role='status'>
+              <span>{state.statusBanner}</span>
+              <button
+                type='button'
+                className={styles.linkBtn}
+                onClick={() => dispatch({ type: 'setBanner', text: '' })}
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+          <ElnProtocolsWorkspace
+            protocol={activeElnProtocol}
+            onStartRun={handleStartProtocolRun}
+            onSaveNewProtocol={handleSaveNewProtocol}
+            onToggleMobileRail={() => setMobileNavOpen((prev) => !prev)}
+          />
+        </div>
+      )}
+
+      {workspaceMode === 'inventory' && (
+        <div className={styles.workspace}>
+          {state.statusBanner && (
+            <div className={styles.banner} role='status'>
+              <span>{state.statusBanner}</span>
+              <button
+                type='button'
+                className={styles.linkBtn}
+                onClick={() => dispatch({ type: 'setBanner', text: '' })}
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+          <ElnInventoryWorkspace
+            entities={elnEntities}
+            boxes={elnBoxes}
+            entries={elnEntries}
+            activeBoxFilter={activeElnBoxFilter}
+            onUpdateEntities={(next) => {
+              setElnEntities(next);
+              if (typeof window !== 'undefined' && window.location.pathname.includes('notebook') && next[0]) {
+                void fetch('/api/notebook/registry/entities', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ entity: next[0] }),
+                }).catch(() => null);
+              }
+            }}
+            onUpdateBox={(box) => {
+              setElnBoxes((prev) => prev.map((b) => (b.code === box.code ? box : b)));
+              if (typeof window !== 'undefined' && window.location.pathname.includes('notebook')) {
+                void fetch('/api/notebook/registry/boxes', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ box }),
+                }).catch(() => null);
+              }
+            }}
+            onOpenEntry={(entryId) => {
+              setActiveElnEntryId(entryId);
+              setShowAllElnLedger(false);
+              switchWorkspaceMode('entries');
+            }}
+            onToggleMobileRail={() => setMobileNavOpen((prev) => !prev)}
+          />
+        </div>
+      )}
+
+      {/* Main Manuscript Workspace */}
+      {workspaceMode === 'papers' && (
       <div className={styles.workspace}>
         <header className={styles.topbar}>
           <div className={styles.topbarLeft}>
@@ -8474,6 +9392,7 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
           )}
         </div>
       </div>
+      )}
 
       {/* Unified Command & 36,649-Journal Quick Palette (Ctrl K) */}
       <CommandPaletteModal

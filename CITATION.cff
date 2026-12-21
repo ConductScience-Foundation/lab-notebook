@@ -1,8 +1,8 @@
 cff-version: 1.2.0
-message: "If you use ConductScience Lab Notebook or the .labitem.zip format in your research, please cite it using the metadata below."
+message: "If you use ConductScience Notebook, the .eln RO-Crate archive bridge, or the .labitem.zip format in your research, please cite it using the metadata below."
 type: software
-title: "ConductScience Lab Notebook: Open-Source Scientific Manuscript Studio, Publication Figures, Structured Assay Tables, and Verifiable .labitem.zip Archives"
-version: 0.1.2
+title: "ConductScience Notebook: Open-Source Electronic Lab Notebook, Signed Experiment Ledger, Sample & Cryobox Registry, and Scientific Manuscript Studio"
+version: 1.0.0
 date-released: 2026-12-21
 license: Apache-2.0
 url: "https://conductscience.org/notebook"
@@ -19,6 +19,7 @@ keywords:
   - scientific-writing
   - reproducible-research
   - ro-crate
+  - rfc-3161
   - data-visualization
   - open-science
   - mcp

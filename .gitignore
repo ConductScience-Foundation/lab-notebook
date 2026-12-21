@@ -3,6 +3,8 @@ node_modules/
 out/
 coverage/
 .labnotebook/
+.notebook/
+notebook-data/
 .env
 .env.local
 .env.*.local
