@@ -262,7 +262,7 @@ export function CollaborateModal({
   if (!open) return null;
 
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://conductscience.org';
-  const baseShareUrl = shareToken ? `${origin}/lab-notebook?share=${encodeURIComponent(shareToken)}` : '';
+  const baseShareUrl = shareToken ? `${origin}/notebook?share=${encodeURIComponent(shareToken)}` : '';
 
   const copyText = (text: string, tag: string, notice: string) => {
     void navigator.clipboard?.writeText(text);
@@ -789,7 +789,7 @@ export function CollaborateModal({
                   <ul className={styles.collabList}>
                     {collaborators.map((c) => {
                       const nextPath = shareToken
-                        ? `/lab-notebook?share=${encodeURIComponent(shareToken)}&invite=${encodeURIComponent(c.inviteToken)}`
+                        ? `/notebook?share=${encodeURIComponent(shareToken)}&invite=${encodeURIComponent(c.inviteToken)}`
                         : '';
                       const personalUrl = nextPath ? `${origin}${nextPath}` : baseShareUrl;
                       const signupUrl = nextPath

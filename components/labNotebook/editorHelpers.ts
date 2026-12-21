@@ -617,3 +617,30 @@ export function extractEquationsFromText(text: string): FormattedEquation[] {
   }
   return out;
 }
+
+/**
+ * Strip client-only collaborative session fields before sending a manuscript payload
+ * to cloud sync so a collaborator's personal invite token is never written into shared JSON.
+ */
+export function stripClientSessionFields<T extends Record<string, unknown>>(doc: T): T {
+  const clean: Record<string, unknown> = { ...doc };
+  delete clean.collaboratorInviteToken;
+  delete clean.isSharedWithMe;
+  delete clean.sharedAccessRole;
+  return clean as T;
+}
+
+/**
+ * Stable content signature for debounced cloud auto-sync. Ignores server revision/timestamp
+ * echoes and client-only session fields so hydrating a shared or cloud document never
+ * triggers a spurious PUT save.
+ */
+export function buildCloudSyncSignature<T extends Record<string, unknown>>(doc: T): string {
+  const clean = stripClientSessionFields(doc);
+  return JSON.stringify({
+    ...clean,
+    versionRev: 0,
+    shareToken: '',
+    updatedAt: '',
+  });
+}

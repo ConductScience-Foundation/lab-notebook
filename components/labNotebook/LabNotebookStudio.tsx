@@ -107,6 +107,7 @@ import {
 import { projectRowsAcrossChartKind } from '@/lib/labNotebook/figureDataCompiler';
 import CommandPaletteModal from './CommandPaletteModal';
 import {
+  buildCloudSyncSignature,
   extractEquationsFromText,
   extractSectionCitationNumbers,
   findCitationOccurrence,
@@ -119,6 +120,7 @@ import {
   parseReferenceLines,
   prettifyMathExpression,
   shortCitationLabel,
+  stripClientSessionFields,
   tokenizeInlineCitations,
   tokenizeMathExpression,
   tokenizeRichScientificText,
@@ -2542,7 +2544,7 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
         const sharedUrl = inviteToken
           ? `/api/lab-notebook/shared/${encodeURIComponent(shareToken)}?invite=${encodeURIComponent(inviteToken)}`
           : `/api/lab-notebook/shared/${encodeURIComponent(shareToken)}`;
-        const nextPath = `/lab-notebook?share=${encodeURIComponent(shareToken)}${
+        const nextPath = `/notebook?share=${encodeURIComponent(shareToken)}${
           inviteToken ? `&invite=${encodeURIComponent(inviteToken)}` : ''
         }`;
         void fetch(sharedUrl, { cache: 'no-store' })
@@ -2583,7 +2585,7 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
               if (data?.document?.payload) {
                 setPrivateAccessGate(null);
                 const loadedDoc: NotebookDocument = {
-                  ...data.document.payload,
+                  ...stripClientSessionFields(data.document.payload as unknown as Record<string, unknown>) as unknown as NotebookDocument,
                   shareToken: data.document.shareToken || shareToken,
                   ...(data.document.shareRole ? { shareRole: data.document.shareRole } : {}),
                   ...(!data.document.isOwner
@@ -2608,6 +2610,9 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
                 if (typeof data.document.collaboratorCount === 'number') {
                   setCollaboratorCount(data.document.collaboratorCount);
                 }
+                lastSyncedSigRef.current = buildCloudSyncSignature(
+                  loadedDoc as unknown as Record<string, unknown>
+                );
                 dispatch({ type: 'createDoc', doc: loadedDoc });
                 const roleMsg =
                   role === 'coauthor'
@@ -2621,6 +2626,99 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
           )
           .catch(() => {
             // Ignore invalid share tokens.
+          });
+      } else if (requestedDocId) {
+        const docUrl = inviteToken
+          ? `/api/lab-notebook/documents/${encodeURIComponent(requestedDocId)}?invite=${encodeURIComponent(inviteToken)}`
+          : `/api/lab-notebook/documents/${encodeURIComponent(requestedDocId)}`;
+        const nextPath = `/notebook/${encodeURIComponent(requestedDocId)}${
+          inviteToken ? `?invite=${encodeURIComponent(inviteToken)}` : ''
+        }`;
+        void fetch(docUrl, { cache: 'no-store' })
+          .then(async (res) => {
+            if (res.status === 401 || res.status === 403) {
+              const errBody = (await res.json().catch(() => ({}))) as { error?: string };
+              const msg =
+                errBody.error ||
+                (res.status === 401
+                  ? 'Sign in with an invited ConductScience account to open this private workspace.'
+                  : 'This workspace is private. Only the owner and invited collaborators can open it.');
+              setPrivateAccessGate({
+                status: res.status as 401 | 403,
+                message: msg,
+                nextPath,
+              });
+              dispatch({ type: 'setBanner', text: msg });
+              return null;
+            }
+            return res.ok ? res.json() : null;
+          })
+          .then(
+            (
+              data: {
+                document?: {
+                  id?: string;
+                  shareToken?: string;
+                  shareRole?: 'private' | CollaboratorRole;
+                  effectiveRole?: CollaboratorRole;
+                  collaboratorEmail?: string | null;
+                  collaboratorCount?: number;
+                  isOwner?: boolean;
+                  versionRev?: number;
+                  payload?: NotebookDocument;
+                };
+              } | null
+            ) => {
+              if (data?.document?.payload) {
+                setPrivateAccessGate(null);
+                const resolvedShareToken = data.document.shareToken || data.document.payload.shareToken || '';
+                const isOwner = Boolean(data.document.isOwner);
+                const role = data.document.effectiveRole || (isOwner ? 'coauthor' : 'viewer');
+                const loadedDoc: NotebookDocument = {
+                  ...stripClientSessionFields(data.document.payload as unknown as Record<string, unknown>) as unknown as NotebookDocument,
+                  ...(resolvedShareToken ? { shareToken: resolvedShareToken } : {}),
+                  ...(data.document.shareRole ? { shareRole: data.document.shareRole } : {}),
+                  ...(!isOwner
+                    ? {
+                        isSharedWithMe: true,
+                        sharedAccessRole: role,
+                        ...(inviteToken ? { collaboratorInviteToken: inviteToken } : {}),
+                      }
+                    : {}),
+                  ...(typeof data.document.versionRev === 'number'
+                    ? { versionRev: data.document.versionRev }
+                    : {}),
+                };
+                if (!isOwner && resolvedShareToken) {
+                  setSharedSession({
+                    docId: loadedDoc.id,
+                    shareToken: resolvedShareToken,
+                    inviteToken,
+                    effectiveRole: role,
+                    collaboratorEmail: data.document.collaboratorEmail ?? null,
+                  });
+                }
+                if (typeof data.document.collaboratorCount === 'number') {
+                  setCollaboratorCount(data.document.collaboratorCount);
+                }
+                lastSyncedSigRef.current = buildCloudSyncSignature(
+                  loadedDoc as unknown as Record<string, unknown>
+                );
+                dispatch({ type: 'createDoc', doc: loadedDoc });
+                if (!isOwner) {
+                  const roleMsg =
+                    role === 'coauthor'
+                      ? 'Collaborative workspace: editing as co-author (live sync enabled).'
+                      : role === 'commenter'
+                        ? 'Collaborative workspace: commenter access enabled.'
+                        : `Loaded shared manuscript (read-only): ${loadedDoc.title}`;
+                  dispatch({ type: 'setBanner', text: roleMsg });
+                }
+              }
+            }
+          )
+          .catch(() => {
+            // Keep local hydration fallback on network failure.
           });
       }
     }
@@ -2689,6 +2787,14 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
               });
             }
             if (cloudDocs.length > 0) {
+              const preferred = requestedDocIdRef.current
+                ? cloudDocs.find((d) => d.id === requestedDocIdRef.current)
+                : cloudDocs[0];
+              if (preferred && !lastSyncedSigRef.current) {
+                lastSyncedSigRef.current = buildCloudSyncSignature(
+                  preferred as unknown as Record<string, unknown>
+                );
+              }
               dispatch({
                 type: 'hydrateStored',
                 stored: cloudDocs,
@@ -2719,9 +2825,15 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
       const url = new URL(window.location.href);
       const existingShare = url.searchParams.get('share');
       if (existingShare && doc.shareToken && existingShare === doc.shareToken) return;
-      if (url.searchParams.get('doc') === doc.id && !existingShare) return;
+      const pathHasDocId = url.pathname.endsWith(`/${doc.id}`);
+      if (pathHasDocId && !existingShare && !url.searchParams.has('doc')) return;
+      if (url.searchParams.get('doc') === doc.id && !existingShare && !pathHasDocId) return;
       url.searchParams.delete('share');
-      url.searchParams.set('doc', doc.id);
+      if (pathHasDocId) {
+        url.searchParams.delete('doc');
+      } else {
+        url.searchParams.set('doc', doc.id);
+      }
       window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
     } catch {
       // Ignore restricted history APIs in test/sandbox contexts.
@@ -2801,13 +2913,10 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
       doc.tables.length === 0 &&
       doc.citations.length === 0;
     if (isUntouchedEmpty) return;
-    // Ignore revision-only/shareToken-only metadata echoes so a completed save does not re-trigger another PUT.
-    const contentSig = JSON.stringify({
-      ...doc,
-      versionRev: 0,
-      shareToken: '',
-      updatedAt: '',
-    });
+    // Ignore revision-only/shareToken-only metadata echoes and client-only session fields
+    // so hydrating or completing a save does not re-trigger another PUT.
+    const sanitizedDoc = stripClientSessionFields(doc as unknown as Record<string, unknown>) as unknown as NotebookDocument;
+    const contentSig = buildCloudSyncSignature(sanitizedDoc as unknown as Record<string, unknown>);
     if (contentSig === lastSyncedSigRef.current) return;
     const timer = window.setTimeout(() => {
       dispatch({ type: 'setCloudSyncStatus', status: 'syncing' });
@@ -2816,14 +2925,14 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
         : `/api/lab-notebook/documents/${encodeURIComponent(doc.id)}`;
       const syncBody = isActiveSharedCollab
         ? {
-            title: doc.title,
-            payload: doc,
+            title: sanitizedDoc.title,
+            payload: sanitizedDoc,
             ...(activeInviteToken ? { inviteToken: activeInviteToken } : {}),
             ...(activeCollabEmail ? { actorEmail: activeCollabEmail } : {}),
             ...(typeof doc.versionRev === 'number' ? { expectedRev: doc.versionRev } : {}),
           }
         : {
-            document: doc,
+            document: sanitizedDoc,
             ...(typeof doc.versionRev === 'number' ? { expectedRev: doc.versionRev } : {}),
           };
       void fetch(syncUrl, {
@@ -2901,15 +3010,20 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
               typeof remote.versionRev === 'number' &&
               remote.versionRev > (doc.versionRev || 0)
             ) {
+              const pulledDoc: NotebookDocument = {
+                ...stripClientSessionFields(remote.payload as unknown as Record<string, unknown>) as unknown as NotebookDocument,
+                shareToken: remote.shareToken || sharedSession.shareToken,
+                isSharedWithMe: true,
+                sharedAccessRole: sharedSession.effectiveRole,
+                ...(sharedSession.inviteToken ? { collaboratorInviteToken: sharedSession.inviteToken } : {}),
+                versionRev: remote.versionRev,
+              };
+              lastSyncedSigRef.current = buildCloudSyncSignature(
+                pulledDoc as unknown as Record<string, unknown>
+              );
               dispatch({
                 type: 'hydrateStored',
-                stored: [
-                  {
-                    ...remote.payload,
-                    shareToken: remote.shareToken || sharedSession.shareToken,
-                    versionRev: remote.versionRev,
-                  },
-                ],
+                stored: [pulledDoc],
                 preferredDocId: remote.payload.id,
               });
               dispatch({
@@ -2938,15 +3052,17 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
                 typeof match.versionRev === 'number' &&
                 match.versionRev > (doc.versionRev || 0)
               ) {
+                const pulledDoc: NotebookDocument = {
+                  ...stripClientSessionFields(match.payload as unknown as Record<string, unknown>) as unknown as NotebookDocument,
+                  ...(match.shareToken ? { shareToken: match.shareToken } : {}),
+                  versionRev: match.versionRev,
+                };
+                lastSyncedSigRef.current = buildCloudSyncSignature(
+                  pulledDoc as unknown as Record<string, unknown>
+                );
                 dispatch({
                   type: 'hydrateStored',
-                  stored: [
-                    {
-                      ...match.payload,
-                      ...(match.shareToken ? { shareToken: match.shareToken } : {}),
-                      versionRev: match.versionRev,
-                    },
-                  ],
+                  stored: [pulledDoc],
                   preferredDocId: doc.id,
                 });
                 dispatch({

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildCloudSyncSignature,
   hasRichMarkdownSyntax,
   parseManuscriptBlocks,
+  stripClientSessionFields,
   tokenizeRichScientificText,
 } from '../editorHelpers';
 import {
@@ -144,5 +146,36 @@ describe('Lab Notebook global Markdown and rich scientific text parser', () => {
     expect(back).toContain('2. **Export:** FHIR R4 bundle.');
     expect(back).toContain('| Gate | Status |');
     expect(back).toContain('| Tests | Passing |');
+  });
+
+  it('strips private collaborator session tokens and produces stable cloud sync signatures', () => {
+    const base = {
+      id: 'doc-1797359971182',
+      title: 'OSCE Paper',
+      versionRev: 12,
+      shareToken: 'tok-abc',
+      updatedAt: '2026-12-21T16:30:00Z',
+      sections: { abstract: 'Body' },
+      collaboratorInviteToken: 'secret-invite-token',
+      isSharedWithMe: true,
+      sharedAccessRole: 'coauthor',
+    };
+    const stripped = stripClientSessionFields(base);
+    expect(stripped).not.toHaveProperty('collaboratorInviteToken');
+    expect(stripped).not.toHaveProperty('isSharedWithMe');
+    expect(stripped).not.toHaveProperty('sharedAccessRole');
+    expect(stripped.title).toBe('OSCE Paper');
+
+    const revBumped = {
+      ...base,
+      versionRev: 99,
+      shareToken: 'tok-xyz',
+      updatedAt: '2026-12-21T18:00:00Z',
+      collaboratorInviteToken: 'different-token',
+    };
+    expect(buildCloudSyncSignature(base)).toBe(buildCloudSyncSignature(revBumped));
+
+    const edited = { ...base, sections: { abstract: 'Edited body' } };
+    expect(buildCloudSyncSignature(base)).not.toBe(buildCloudSyncSignature(edited));
   });
 });
