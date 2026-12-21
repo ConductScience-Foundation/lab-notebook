@@ -118,7 +118,8 @@ This repository is automatically synchronized from ConductScience Publishing (`c
 ## Scope & Limitations
 
 - **Self-hosted AI & literature checks:** Without your own model API key or `LOCAL_LLM_BASE_URL`, writing tools run in deterministic offline mode; without `CONDUCTSCIENCE_CLOUD_URL`, paper checks use public Europe PMC and Crossref citation counts rather than ConductScience Library's full-text supporting/contradicting sentence quotes and trial/patent/FDA links.
-- **Multi-user collaboration:** Self-hosted mode stores JSON documents on local disk for individual researchers or shared lab containers. Managed multi-author invites, permissions, witnessing, and cloud backups run at https://conductscience.org/notebook.
+- **Multi-user collaboration:** Self-hosted mode currently stores JSON documents on local disk for individual researchers or shared lab containers. Managed multi-author invites, permissions, witnessing, and cloud backups run at https://conductscience.org/notebook.
+- **v1.0 Bench ELN Architecture & Roadmap:** The full specification for chronological bench entries, runnable protocols, content-addressed binary blobs, RFC 3161 trusted timestamps, sample/cryobox inventory, `.eln` (RO-Crate 1.1) interchange, and sequence/reaction blocks is documented in `docs/OPEN_ELN_SPEC.md` (https://github.com/ConductScience-Foundation/lab-notebook/blob/main/docs/OPEN_ELN_SPEC.md).
 
 ---
 
