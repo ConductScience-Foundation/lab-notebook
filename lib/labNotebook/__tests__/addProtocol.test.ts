@@ -149,7 +149,7 @@ describe('conductscience.lab-notebook.add/1 protocol receiver', () => {
     expect('refused' in badOrigin).toBe(true);
 
     const badProto = await checkAdd(
-      { ...payload, protocol: 'conductscience.lab-notebook.add/2' },
+      { ...payload, protocol: 'conductscience.lab-notebook.add/99' },
       'https://conductscience.com',
       false
     );

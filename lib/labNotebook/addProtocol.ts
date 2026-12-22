@@ -29,6 +29,7 @@ import {
 import { sha256Hex } from '@/lib/labNotebook/cryptoSeal';
 
 export const ADD_PROTOCOL = 'conductscience.lab-notebook.add/1' as const;
+export const ADD_PROTOCOL_V2 = 'conductscience.lab-notebook.add/2' as const;
 export const OPEN_ENTRY = 'open-entry' as const;
 export const PENDING_ADD_HANDOFF_KEY = 'cs-lab-notebook-pending-add-handoff-v1' as const;
 
@@ -37,6 +38,7 @@ export const ADD_PROTOCOL_SENDERS: ReadonlyMap<string, string> = new Map([
   ['https://conductscience.com', 'ConductScience'],
   ['https://www.conductscience.com', 'ConductScience'],
   ['https://vision.conductscience.com', 'ConductVision'],
+  ['https://app.conductvision.ai', 'ConductVision'],
   ['https://app.conductsignal.com', 'ConductSignal'],
   ['https://conductscience.org', 'ConductScience'],
   ['https://os.conductscience.com', 'Conductor OS'],
@@ -58,8 +60,10 @@ export const ALLOWED_ADD_TYPES: Readonly<Record<string, readonly string[]>> = {
   'text/yaml': ['.yaml', '.yml'],
   'application/x-yaml': ['.yaml', '.yml'],
   'text/csv': ['.csv'],
+  'text/tab-separated-values': ['.tsv'],
   'application/pdf': ['.pdf'],
   'image/png': ['.png'],
+  'application/zip': ['.zip'],
 };
 
 const ISO_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/;
@@ -80,6 +84,7 @@ export interface AddItem {
   markdown?: string;
   sourceUrl: string;
   createdAt: string;
+  instrumentPassport?: Record<string, unknown>;
 }
 
 export interface CheckedAdd {
@@ -180,7 +185,7 @@ async function checkFile(value: unknown): Promise<AddedFile | string> {
     ? ALLOWED_ADD_TYPES[type]
     : undefined;
   if (!endings?.some((ending) => name.toLowerCase().endsWith(ending))) {
-    return `"${name}" is not a supported file type. Allowed types: HTML, JSON, YAML, CSV, PDF, or PNG.`;
+    return `"${name}" is not a supported file type. Allowed types: HTML, JSON, YAML, CSV, TSV, PDF, PNG, or ZIP.`;
   }
   const { bytes, size, sha256 } = value;
   if (!isArrayBuffer(bytes) || size !== bytes.byteLength) {
@@ -213,7 +218,11 @@ export async function checkAdd(
   if (sender === null) {
     return { refused: 'This app origin is not allowed to add to your Lab Notebook.' };
   }
-  if (!isRecord(data) || data.type !== 'lab-notebook:add' || data.protocol !== ADD_PROTOCOL) {
+  if (
+    !isRecord(data) ||
+    data.type !== 'lab-notebook:add' ||
+    (data.protocol !== ADD_PROTOCOL && data.protocol !== ADD_PROTOCOL_V2)
+  ) {
     return { refused: 'Unsupported Add to Lab Notebook protocol version.' };
   }
   const item = isRecord(data.item) ? data.item : null;
@@ -260,6 +269,10 @@ export async function checkAdd(
     files.push(checked);
   }
 
+  const instrumentPassport = isRecord(item?.instrumentPassport)
+    ? item.instrumentPassport
+    : undefined;
+
   return {
     add: {
       sender,
@@ -269,6 +282,7 @@ export async function checkAdd(
         kind,
         summary: summary.replace(/\r\n?/g, '\n'),
         ...(markdown !== undefined ? { markdown } : {}),
+        ...(instrumentPassport ? { instrumentPassport } : {}),
         sourceUrl,
         createdAt,
       },
@@ -317,7 +331,8 @@ export function buildNotebookDocumentFromCheckedAdd(
         imageUrl: arrayBufferToDataUrl(file.bytes, 'image/png'),
         sourceUrl: checked.item.sourceUrl,
       });
-    } else if (file.type === 'text/csv') {
+    } else if (file.type === 'text/csv' || file.type === 'text/tab-separated-values') {
+      const delim = file.type === 'text/tab-separated-values' ? '\t' : ',';
       const csvText = decoder.decode(new Uint8Array(file.bytes));
       const behavioralFormat = detectBehavioralCsvFormat(csvText);
       if (behavioralFormat !== 'unknown') {
@@ -326,7 +341,7 @@ export function buildNotebookDocumentFromCheckedAdd(
           tables.push({ ...parsed.table, number: tables.length + 1 });
           figures.push({ ...parsed.figure, number: figures.length + 1 });
         } catch {
-          // Fall back to generic CSV table below.
+          // Fall back to generic CSV/TSV table below.
         }
       }
       if (tables.length === 0) {
@@ -336,7 +351,7 @@ export function buildNotebookDocumentFromCheckedAdd(
           .map((l) => l.trim())
           .filter(Boolean);
         if (lines.length >= 2) {
-          const matrix = lines.slice(0, 300).map((l) => l.split(',').map((c) => c.trim()));
+          const matrix = lines.slice(0, 300).map((l) => l.split(delim).map((c) => c.trim()));
           const tbl = summarizeMatrixToTable1(matrix[0], matrix.slice(1), checked.item.title, tables.length + 1);
           tbl.title = `Table ${tables.length + 1}. ${file.name}`;
           tables.push(tbl);
@@ -360,9 +375,26 @@ export function buildNotebookDocumentFromCheckedAdd(
     }
   }
 
+  const passportLines: string[] = [];
+  const rawPassport = checked.item.instrumentPassport;
+  if (rawPassport && Array.isArray(rawPassport.apparatus)) {
+    passportLines.push('', 'CS-STD-006 Instrument Acquisition Passport:');
+    for (const entry of rawPassport.apparatus) {
+      if (isRecord(entry) && typeof entry.name === 'string') {
+        const sku = typeof entry.sku === 'string' && entry.sku ? ` (SKU ${entry.sku})` : '';
+        const url =
+          typeof entry.canonicalProductUrl === 'string' && entry.canonicalProductUrl
+            ? ` · ${entry.canonicalProductUrl}`
+            : '';
+        passportLines.push(`- Apparatus: ${entry.name}${sku}${url}`);
+      }
+    }
+  }
+
   const methodsNotes = [
-    `Imported via ConductScience Add to Lab Notebook (${ADD_PROTOCOL}) from ${checked.sender}.`,
+    `Imported via ConductScience Add to Lab Notebook (${ADD_PROTOCOL_V2}) from ${checked.sender}.`,
     `Record kind: ${checked.item.kind}. Source: ${checked.item.sourceUrl}. Recorded at: ${checked.item.createdAt}.`,
+    ...passportLines,
     '',
     'Verified attachments:',
     ...fileManifestLines,

@@ -21,8 +21,10 @@ export const SIGN_MEANING = 'I did this work, and this entry is an accurate reco
 export const WITNESS_MEANING = 'I have read and understood this entry.' as const;
 export const IMPORT_MEANING =
   'I imported this record from another system. Its authors and dates come from that system.' as const;
+export const HARDWARE_ATTEST_MEANING =
+  'Captured and signed automatically by the paired laboratory acquisition system before post-capture editing.' as const;
 
-export type SealKind = 'sign' | 'witness' | 'import';
+export type SealKind = 'sign' | 'witness' | 'import' | 'hardware_attest';
 
 export interface SealAccount {
   account: string | null;
@@ -503,6 +505,7 @@ export async function buildManuscriptManifest(params: {
 export function meaningForSealKind(kind: SealKind): string {
   if (kind === 'witness') return WITNESS_MEANING;
   if (kind === 'import') return IMPORT_MEANING;
+  if (kind === 'hardware_attest') return HARDWARE_ATTEST_MEANING;
   return SIGN_MEANING;
 }
 
@@ -517,7 +520,7 @@ export async function createChainedSeal(params: {
   title: string;
   sections: Record<string, string>;
   signer: SealAccount;
-  kind?: 'sign' | 'witness';
+  kind?: SealKind;
   reason?: string | null;
   signedAt?: string;
   chain?: string;
