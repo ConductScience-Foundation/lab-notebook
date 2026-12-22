@@ -1,6 +1,6 @@
 {
   "name": "@conductscience/lab-notebook",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Open-source electronic lab notebook and scientific manuscript studio: signed experiment entries, runnable SOP protocols, RFC 3161 trusted timestamps, sample/cryobox QR inventory, plasmid & reaction engines, RO-Crate 1.1 .eln interchange, publication figures, and zero-dependency CLI & MCP server.",
   "license": "Apache-2.0",
   "homepage": "https://conductscience.org/notebook",
