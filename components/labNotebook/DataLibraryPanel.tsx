@@ -11,6 +11,13 @@ import {
   type DataLibraryShelf,
   type StructuredTableBlock,
 } from './structuredTableEngine';
+import {
+  LIBRARY_RAW_API_DATABASES,
+  buildLibraryCurlCommand,
+  findLibraryApiEndpoint,
+  pullLibraryDatabaseTable,
+  type PulledLibraryTable,
+} from '@/lib/labNotebook/libraryApiConnector';
 import type { SectionKey } from './labNotebookData';
 
 interface DataLibraryPanelProps {
@@ -67,6 +74,12 @@ export function DataLibraryPanel({
   const [sgQuery, setSgQuery] = useState('');
   const [sgHits, setSgHits] = useState<LiveSearchHit[]>([]);
   const [sgSearching, setSgSearching] = useState(false);
+  const [apiDbId, setApiDbId] = useState<string>('cell-lines');
+  const [apiQuery, setApiQuery] = useState<string>('MCF-7');
+  const [apiLimit, setApiLimit] = useState<number>(25);
+  const [apiPulling, setApiPulling] = useState<boolean>(false);
+  const [pulledTable, setPulledTable] = useState<PulledLibraryTable | null>(null);
+  const [copiedCurl, setCopiedCurl] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -162,6 +175,64 @@ export function DataLibraryPanel({
       setNotice(`Live ConductScience Libraries search API is offline in local preview. Browse all 18 libraries below or open /search?q=${encodeURIComponent(q)}.`);
     } finally {
       setSgSearching(false);
+    }
+  };
+
+  const handlePullRawLibraryTable = async (overrideDbId?: string, overrideQuery?: string) => {
+    const dbToUse = overrideDbId ?? apiDbId;
+    const ep = findLibraryApiEndpoint(dbToUse);
+    const qToUse = overrideQuery !== undefined ? overrideQuery : apiQuery;
+    if (overrideDbId) setApiDbId(overrideDbId);
+    if (overrideQuery !== undefined) setApiQuery(overrideQuery);
+    setApiPulling(true);
+    setNotice('');
+    try {
+      const result = await pullLibraryDatabaseTable(dbToUse, qToUse, apiLimit);
+      setPulledTable(result);
+      setNotice(
+        `Pulled ${result.rows.length} raw row(s) x ${result.headers.length} column(s) from ${ep?.name || dbToUse} (${result.apiUrl}).`
+      );
+    } finally {
+      setApiPulling(false);
+    }
+  };
+
+  const handleSavePulledTableToDataLibrary = (mountImmediately: boolean) => {
+    if (!pulledTable || pulledTable.headers.length === 0 || pulledTable.rows.length === 0) return;
+    const nextNum = items.length + 1;
+    const code = `DATA-${String(nextNum).padStart(2, '0')}`;
+    const qLabel = apiQuery.trim() ? ` (${apiQuery.trim()})` : '';
+    const title = `${pulledTable.databaseName}${qLabel}`;
+    const item: DataLibraryItem = {
+      id: `dl-api-${pulledTable.databaseId}-${Date.now()}`,
+      code,
+      shelf: 'my-data',
+      title,
+      subtitle: `${pulledTable.rows.length} rows x ${pulledTable.headers.length} columns pulled from ${pulledTable.apiUrl}`,
+      sourceDatabase: `ConductScience Library API (${pulledTable.databaseId})`,
+      url: pulledTable.apiUrl,
+      rowCount: pulledTable.rows.length,
+      columnCount: pulledTable.headers.length,
+      headers: pulledTable.headers,
+      sampleRows: pulledTable.rows,
+      addedAt: pulledTable.fetchedAt,
+      pinned: true,
+    };
+    onAddDataItem(item);
+    if (mountImmediately) {
+      const tbl = buildStructuredTableFromMatrix(
+        title,
+        pulledTable.headers,
+        pulledTable.rows,
+        activeSection,
+        structuredTables.length + 1,
+        'results',
+        code
+      );
+      onMountAsTable(tbl);
+      setNotice(`Saved ${code} and mounted "${title}" as an editable table in ${activeSection}.`);
+    } else {
+      setNotice(`Saved "${title}" (${pulledTable.rows.length} rows) to My Lab Data as ${code}.`);
     }
   };
 
@@ -426,6 +497,169 @@ export function DataLibraryPanel({
 
       {shelf === 'cs-libraries' && (
         <div>
+          <div
+            style={{
+              border: '1px solid #d7dce5',
+              borderRadius: 12,
+              background: '#f8fafc',
+              padding: 16,
+              marginBottom: 20,
+            }}
+          >
+            <h2 className={styles.sectionSubhead} style={{ marginTop: 0 }}>
+              Pull raw data table via ConductScience Library API
+            </h2>
+            <p className={styles.rowDesc} style={{ marginBottom: 12 }}>
+              Query any niche ConductScience Library REST endpoint directly and import raw tabular rows into your notebook for transformation, statistical modeling, or ConductViz plotting.
+            </p>
+            <form
+              className={styles.toolbarRow}
+              onSubmit={(e) => {
+                e.preventDefault();
+                void handlePullRawLibraryTable();
+              }}
+            >
+              <select
+                aria-label='Select ConductScience Library API database'
+                className={styles.searchInput}
+                style={{ maxWidth: 240 }}
+                value={apiDbId}
+                onChange={(e) => {
+                  const nextId = e.target.value;
+                  setApiDbId(nextId);
+                  const ep = findLibraryApiEndpoint(nextId);
+                  if (ep) setApiQuery(ep.defaultQuery);
+                }}
+              >
+                {LIBRARY_RAW_API_DATABASES.map((db) => (
+                  <option key={db.id} value={db.id}>
+                    {db.name}
+                  </option>
+                ))}
+              </select>
+              <input
+                type='search'
+                className={styles.searchInput}
+                value={apiQuery}
+                onChange={(e) => setApiQuery(e.target.value)}
+                placeholder={findLibraryApiEndpoint(apiDbId)?.placeholder || 'Filter query (q=...)'}
+                aria-label='Library API query filter'
+              />
+              <select
+                aria-label='Row limit'
+                className={styles.searchInput}
+                style={{ maxWidth: 118 }}
+                value={apiLimit}
+                onChange={(e) => setApiLimit(Number(e.target.value) || 25)}
+              >
+                <option value={10}>10 rows</option>
+                <option value={25}>25 rows</option>
+                <option value={50}>50 rows</option>
+                <option value={100}>100 rows</option>
+              </select>
+              <button type='submit' className={styles.primaryBtn} disabled={apiPulling}>
+                <Database size={14} aria-hidden='true' />
+                <span>{apiPulling ? 'Pulling API...' : 'Pull API rows'}</span>
+              </button>
+            </form>
+
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 8,
+                marginTop: 8,
+                fontSize: 12,
+                color: '#334155',
+              }}
+            >
+              <code style={{ overflowWrap: 'anywhere' }}>
+                {buildLibraryCurlCommand(apiDbId, apiQuery, apiLimit)}
+              </code>
+              <button
+                type='button'
+                className={styles.ghostBtn}
+                onClick={() => {
+                  void navigator.clipboard
+                    ?.writeText(buildLibraryCurlCommand(apiDbId, apiQuery, apiLimit))
+                    .then(() => {
+                      setCopiedCurl(true);
+                      window.setTimeout(() => setCopiedCurl(false), 2000);
+                    })
+                    .catch(() => {});
+                }}
+              >
+                <span>{copiedCurl ? 'Copied cURL' : 'Copy cURL'}</span>
+              </button>
+            </div>
+
+            {pulledTable && pulledTable.headers.length > 0 && (
+              <div style={{ marginTop: 14 }}>
+                <div
+                  style={{
+                    overflowX: 'auto',
+                    borderTop: '1px solid #cbd5e1',
+                    borderBottom: '1px solid #cbd5e1',
+                    background: '#ffffff',
+                  }}
+                >
+                  <table
+                    style={{
+                      width: '100%',
+                      borderCollapse: 'collapse',
+                      fontSize: 13,
+                      fontVariantNumeric: 'tabular-nums',
+                    }}
+                  >
+                    <thead>
+                      <tr style={{ borderBottom: '1px solid #cbd5e1', textAlign: 'left' }}>
+                        {pulledTable.headers.map((h) => (
+                          <th key={h} style={{ padding: '8px 10px', fontWeight: 600, color: '#0f172a' }}>
+                            {h}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {pulledTable.rows.slice(0, 8).map((row, rIdx) => (
+                        <tr key={rIdx} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                          {row.map((cell, cIdx) => (
+                            <td
+                              key={cIdx}
+                              style={{ padding: '7px 10px', color: '#1e293b', maxWidth: 260, overflowWrap: 'anywhere' }}
+                            >
+                              {cell}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div className={styles.rowActions} style={{ marginTop: 12 }}>
+                  <button
+                    type='button'
+                    className={styles.primaryBtn}
+                    onClick={() => handleSavePulledTableToDataLibrary(true)}
+                  >
+                    <FileSpreadsheet size={14} aria-hidden='true' />
+                    <span>Import &amp; mount as table in {activeSection}</span>
+                  </button>
+                  <button
+                    type='button'
+                    className={styles.secondaryBtn}
+                    onClick={() => handleSavePulledTableToDataLibrary(false)}
+                  >
+                    <Plus size={14} aria-hidden='true' />
+                    <span>Save to My Lab Data ({pulledTable.rows.length} rows)</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
           <form
             className={styles.toolbarRow}
             onSubmit={(e) => {
@@ -518,6 +752,19 @@ export function DataLibraryPanel({
                   <p className={styles.rowDesc}>{db.summary}</p>
                 </div>
                 <div className={styles.rowActions}>
+                  {findLibraryApiEndpoint(db.id) && (
+                    <button
+                      type='button'
+                      className={styles.secondaryBtn}
+                      onClick={() => {
+                        const ep = findLibraryApiEndpoint(db.id)!;
+                        void handlePullRawLibraryTable(ep.id, ep.defaultQuery);
+                      }}
+                    >
+                      <FileSpreadsheet size={14} aria-hidden='true' />
+                      <span>Pull API table</span>
+                    </button>
+                  )}
                   <button
                     type='button'
                     className={styles.secondaryBtn}

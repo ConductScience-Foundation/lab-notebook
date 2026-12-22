@@ -1,6 +1,6 @@
 {
   "upstream": "ConductScience Publishing (conductscience.org/notebook)",
-  "publishingFrontendVersion": "0.416.0",
-  "syncedFileCount": 90,
-  "manifestSha256": "80517511eac2e9d9eaa73f05405eb6f857a3fae279b716e8992ee0e8028694ad"
+  "publishingFrontendVersion": "0.419.0",
+  "syncedFileCount": 92,
+  "manifestSha256": "ccde2445c3ab44e6e4ff67ed84b79e2b382be82746122921ce7bcc69cb244d0e"
 }
