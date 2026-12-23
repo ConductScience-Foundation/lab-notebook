@@ -1,16 +1,16 @@
-/* ConductScience Lab Notebook (/lab-notebook) — Jenni.ai-inspired Writing Studio */
+/* ConductScience Lab Notebook (/notebook) — Brand System v1.15.0 + Daylight Crystal Softness */
 .shell {
-  --ln-ink: #111827;
-  --ln-ink-soft: #374151;
-  --ln-muted: #6b7280;
-  --ln-rail: #fafafa;
-  --ln-surface: #ffffff;
-  --ln-border: #eceef2;
-  --ln-border-strong: #d1d5db;
-  --ln-indigo: #4f46e5;
-  --ln-indigo-hover: #4338ca;
-  --ln-indigo-soft: #eef2ff;
-  --ln-emerald: #15803d;
+  --ln-ink: #18182e;
+  --ln-ink-soft: #474762;
+  --ln-muted: #575772;
+  --ln-rail: #f4f5fb;
+  --ln-surface: #fafaf7;
+  --ln-border: #e5e4dc;
+  --ln-border-strong: #d6d3c8;
+  --ln-indigo: #5b5bd6;
+  --ln-indigo-hover: #4343b5;
+  --ln-indigo-soft: #eef0fa;
+  --ln-emerald: #0f6b4a;
   --ln-heading: 1rem;
   --ln-body: 1rem;
   --ln-sm: 0.875rem;
