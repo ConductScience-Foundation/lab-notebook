@@ -61,6 +61,7 @@ export function SmartCitationPanel({
     retracted: number;
     preprintUpgrades: number;
     unverified: number;
+    notChecked?: number;
   } | null>(null);
 
   const [auditing, setAuditing] = useState(false);
@@ -107,6 +108,7 @@ export function SmartCitationPanel({
           retracted: number;
           preprintUpgrades: number;
           unverified: number;
+          notChecked?: number;
         };
       };
       const list = data.reports || [];
@@ -121,10 +123,14 @@ export function SmartCitationPanel({
           (r) => r.status === 'preprint_upgradable' || r.status === 'preprint_upgraded'
         ).length,
         unverified: list.filter((r) => r.status === 'unverified').length,
+        notChecked: list.filter((r) => r.status === 'not_checked').length,
       };
       setVerifySummary(computedSummary);
+      const notChecked = computedSummary.notChecked ?? 0;
       onStatus(
-        `Verified ${computedSummary.verified}/${computedSummary.total} citations across Crossref & OpenAlex.`
+        notChecked > 0
+          ? `${notChecked} of ${computedSummary.total} citations were not checked because the citation service is down. Try again in a few minutes.`
+          : `Verified ${computedSummary.verified}/${computedSummary.total} citations across Crossref & OpenAlex.`
       );
     } catch {
       onStatus('Unable to contact citation verification service right now.');
@@ -316,10 +322,13 @@ export function SmartCitationPanel({
               <strong>Registry Verification:</strong> {verifySummary.verified} verified ·{' '}
               {verifySummary.preprintUpgrades} preprint upgrades available ·{' '}
               {verifySummary.unverified} unverified ·{' '}
+              {(verifySummary.notChecked ?? 0) > 0 && <>{verifySummary.notChecked} not checked · </>}
               {verifySummary.retracted > 0 ? (
                 <strong className={styles.verdictUnsupported}>
                   {verifySummary.retracted} RETRACTED ALERT
                 </strong>
+              ) : (verifySummary.notChecked ?? 0) > 0 ? (
+                'retractions not fully checked'
               ) : (
                 '0 retracted'
               )}
@@ -359,10 +368,14 @@ export function SmartCitationPanel({
                           {rep.retracted
                             ? `RETRACTED (${rep.retractionNotice || rep.note || 'Flagged in registry'})`
                             : rep.status === 'verified'
-                              ? 'Verified in Crossref/OpenAlex'
+                              ? rep.checkedSources?.includes('conductscience-verify')
+                                ? 'Found in ConductScience Verify'
+                                : 'Verified in Crossref/OpenAlex'
                               : rep.status === 'preprint_upgradable' || rep.status === 'preprint_upgraded'
                                 ? 'Preprint published in peer-reviewed journal'
-                                : 'Could not verify DOI/title'}
+                                : rep.status === 'not_checked'
+                                  ? 'Not checked: citation service is down'
+                                  : 'Could not verify DOI/title'}
                         </span>
                         {typeof rep.citedByCount === 'number' && (
                           <span>Cited by {rep.citedByCount.toLocaleString()}</span>

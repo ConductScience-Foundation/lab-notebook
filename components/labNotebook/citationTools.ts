@@ -5,7 +5,9 @@ export type CitationVerificationStatus =
   | 'retracted'
   | 'preprint_upgradable'
   | 'preprint_upgraded'
-  | 'unverified';
+  | 'unverified'
+  /** The citation service could not be reached, so nothing is known about this citation. */
+  | 'not_checked';
 
 export interface VerifiedCitationReport {
   id: string;
