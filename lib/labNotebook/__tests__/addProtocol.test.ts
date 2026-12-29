@@ -60,6 +60,7 @@ describe('conductscience.lab-notebook.add/1 protocol receiver', () => {
     expect(senderName('https://vision.conductscience.com', false)).toBe('ConductVision');
     expect(senderName('https://app.conductsignal.com', false)).toBe('ConductSignal');
     expect(senderName('https://conductscience.org', false)).toBe('ConductScience');
+    expect(senderName('https://library.conductscience.org', false)).toBe('ConductScience Library');
     expect(senderName('https://os.conductscience.com', false)).toBe('Conductor OS');
     expect(senderName('https://commons.conductscience.com', false)).toBe('ConductCommons');
     expect(senderName('https://replicate.conductscience.com', false)).toBe('ConductScience Replicate');
@@ -67,6 +68,46 @@ describe('conductscience.lab-notebook.add/1 protocol receiver', () => {
     expect(senderName('https://conductscience.com.evil.example', false)).toBeNull();
     expect(senderName('http://localhost:3000', false)).toBeNull();
     expect(senderName('http://localhost:3000', true)).toBe('Local ConductScience app');
+  });
+
+  it('accepts a ConductScience Library CSV, JSON, and HTML export bundle from library.conductscience.org', async () => {
+    const csvFile = await makeAddFile(
+      'trials-records.csv',
+      'text/csv',
+      'NCT ID,Phase,Enrollment\nNCT03574597,PHASE3,17604\n'
+    );
+    const jsonFile = await makeAddFile(
+      'trials-provenance.json',
+      'application/json',
+      JSON.stringify({ schema: 'conductscience.library.export/1', database: 'trials' })
+    );
+    const htmlFile = await makeAddFile(
+      'trials-citations.html',
+      'text/html',
+      '<article><h1>Trials export</h1></article>'
+    );
+    const res = await checkAdd(
+      {
+        type: 'lab-notebook:add',
+        protocol: ADD_PROTOCOL,
+        item: {
+          title: 'Trials: Search clinical trials',
+          kind: 'Clinical database query',
+          summary: 'Verified release rows exported from ConductScience Open Library.',
+          markdown: '## Trials\n- L1: NCT03574597',
+          sourceUrl: 'https://library.conductscience.org/trials',
+          createdAt: '2026-12-29T12:00:00Z',
+        },
+        files: [csvFile, jsonFile, htmlFile],
+      },
+      'https://library.conductscience.org',
+      false
+    );
+    expect('add' in res).toBe(true);
+    if ('add' in res) {
+      expect(res.add.sender).toBe('ConductScience Library');
+      expect(res.add.files).toHaveLength(3);
+    }
   });
 
   it('accepts a Replicate methods-packet/1 bundle from replicate.conductscience.com', async () => {

@@ -41,6 +41,7 @@ export const ADD_PROTOCOL_SENDERS: ReadonlyMap<string, string> = new Map([
   ['https://app.conductvision.ai', 'ConductVision'],
   ['https://app.conductsignal.com', 'ConductSignal'],
   ['https://conductscience.org', 'ConductScience'],
+  ['https://library.conductscience.org', 'ConductScience Library'],
   ['https://os.conductscience.com', 'Conductor OS'],
   ['https://commons.conductscience.com', 'ConductCommons'],
   ['https://replicate.conductscience.com', 'ConductScience Replicate'],
