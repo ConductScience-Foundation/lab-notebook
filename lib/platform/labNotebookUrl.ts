@@ -1,15 +1,11 @@
 export const DEFAULT_LAB_NOTEBOOK_APP_URL = 'https://eln.conductscience.org';
-export const LAB_NOTEBOOK_DEMO_URL = 'https://eln-demo.conductscience.org';
 
 export const HOSTED_LAB_NOTEBOOK_ORIGINS = [
   'https://eln.conductscience.org',
   'https://notebook.conductscience.com',
 ] as const;
 
-const ALLOWED_LAB_NOTEBOOK_ORIGINS = new Set<string>([
-  ...HOSTED_LAB_NOTEBOOK_ORIGINS,
-  LAB_NOTEBOOK_DEMO_URL,
-]);
+const ALLOWED_LAB_NOTEBOOK_ORIGINS = new Set<string>(HOSTED_LAB_NOTEBOOK_ORIGINS);
 
 const LOCAL_DEV_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
