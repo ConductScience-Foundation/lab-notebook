@@ -360,7 +360,7 @@ export const STORE_DATASET_PACKS: ReadonlyArray<StoreDatasetPackItem> = [
     summary: 'Reference cohort metrics (alternation %, open-arm time, velocity) formatted for ARRIVE 2.0.',
     recordCount: '48 subjects, 6 cohorts',
     accessLabel: 'Included in Notebook',
-    targetUrl: '/reproduce',
+    targetUrl: '/verified',
     sampleHeaders: ['Subject ID', 'Group', 'Open Arm Time (s)', 'Alternation (%)', 'Velocity (cm/s)'],
     sampleRows: [
       ['ANI-001', 'Control', '42.6', '78.4', '6.1'],
