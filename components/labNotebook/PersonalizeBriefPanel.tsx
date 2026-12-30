@@ -377,7 +377,7 @@ export default function PersonalizeBriefPanel({
           id="personalize-preset-select"
           value={draft.presetId}
           onChange={(e) => handleSelectBuiltInPreset(e.target.value as PersonalizePresetId)}
-          className="min-h-[44px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] font-medium text-slate-900 focus:border-[#1E42A8] focus:outline-none"
+          className="min-h-[44px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] font-medium text-slate-900 focus:border-[#5b34e0] focus:outline-none"
         >
           {Object.values(PERSONALIZE_PRESETS).map((preset) => (
             <option key={preset.id} value={preset.id}>
@@ -410,7 +410,7 @@ export default function PersonalizeBriefPanel({
           <button
             type="button"
             onClick={() => setOppOpen((v) => !v)}
-            className="inline-flex min-h-[36px] items-center gap-1.5 text-[13px] font-medium text-[#4F46E5] hover:underline"
+            className="inline-flex min-h-[36px] items-center gap-1.5 text-[13px] font-medium text-[#5b34e0] hover:underline"
           >
             <Search className="h-3.5 w-3.5" />
             <span>{oppOpen ? 'Hide live Grants.gov / SAM.gov search' : 'Search live Grants.gov / SAM.gov RFAs'}</span>
@@ -430,13 +430,13 @@ export default function PersonalizeBriefPanel({
                   }}
                   placeholder="Search NIH SBIR, clinical decision, DARPA..."
                   aria-label="Search live federal opportunities"
-                  className="min-h-[40px] flex-1 rounded border border-slate-300 bg-white px-2.5 py-1.5 text-[13px] text-slate-900 focus:border-[#4F46E5] focus:outline-none"
+                  className="min-h-[40px] flex-1 rounded border border-slate-300 bg-white px-2.5 py-1.5 text-[13px] text-slate-900 focus:border-[#5b34e0] focus:outline-none"
                 />
                 <button
                   type="button"
                   disabled={oppLoading || !oppQuery.trim()}
                   onClick={() => void handleSearchLiveOpportunities()}
-                  className="min-h-[40px] rounded bg-[#4F46E5] px-3 py-1.5 text-[13px] font-semibold text-white transition-colors duration-150 hover:bg-[#4338CA] disabled:opacity-50"
+                  className="min-h-[40px] rounded bg-[#5b34e0] px-3 py-1.5 text-[13px] font-semibold text-white transition-colors duration-150 hover:bg-[#4825bd] disabled:opacity-50"
                 >
                   {oppLoading ? 'Searching...' : 'Search'}
                 </button>
@@ -457,10 +457,10 @@ export default function PersonalizeBriefPanel({
                         className="group flex w-full flex-col items-start gap-1 py-2.5 px-1.5 text-left transition-colors duration-150 hover:bg-white"
                       >
                         <div className="flex w-full items-start justify-between gap-2">
-                          <span className="text-[13px] font-semibold leading-snug text-slate-900 group-hover:text-[#4F46E5]">
+                          <span className="text-[13px] font-semibold leading-snug text-slate-900 group-hover:text-[#5b34e0]">
                             {item.title}
                           </span>
-                          <span className="shrink-0 text-[13px] font-medium text-[#4F46E5]">
+                          <span className="shrink-0 text-[13px] font-medium text-[#5b34e0]">
                             Use brief
                           </span>
                         </div>
@@ -522,7 +522,7 @@ export default function PersonalizeBriefPanel({
           onChange={(e) => setRawInput(e.target.value)}
           rows={3}
           placeholder="Paste a call for papers, NIH FOA, competition judging rubric, IACUC instructions, or 2 sentences describing your audience and limits..."
-          className="w-full rounded-md border border-slate-300 bg-white p-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 focus:border-[#1E42A8] focus:outline-none"
+          className="w-full rounded-md border border-slate-300 bg-white p-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 focus:border-[#5b34e0] focus:outline-none"
         />
         <button
           type="button"
@@ -530,7 +530,7 @@ export default function PersonalizeBriefPanel({
           onClick={() => void runExtract(rawInput, draft.presetId)}
           className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-slate-300 bg-slate-50 px-3 py-2 text-[13px] font-medium text-slate-900 transition-colors duration-150 hover:bg-slate-100 disabled:opacity-50"
         >
-          <Sparkles className="h-4 w-4 text-[#1E42A8]" />
+          <Sparkles className="h-4 w-4 text-[#5b34e0]" />
           <span>{extracting ? 'Slicing & extracting rules...' : 'Extract Criteria, Limits & Sections'}</span>
         </button>
         {extractNote && <p className="text-xs text-emerald-700">{extractNote}</p>}
@@ -550,7 +550,7 @@ export default function PersonalizeBriefPanel({
               value={draft.name}
               onChange={(e) => setDraft((p) => ({ ...p, name: e.target.value }))}
               placeholder="e.g., NIH NOURISH Challenge, FHWA EAR 2027"
-              className="mt-1 min-h-[44px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-[#1E42A8] focus:outline-none"
+              className="mt-1 min-h-[44px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-[#5b34e0] focus:outline-none"
             />
           </div>
           <div>
@@ -563,7 +563,7 @@ export default function PersonalizeBriefPanel({
               value={draft.sponsorOrAudience}
               onChange={(e) => setDraft((p) => ({ ...p, sponsorOrAudience: e.target.value }))}
               placeholder="e.g., NIH Judging Panel, Program Officer, IACUC"
-              className="mt-1 min-h-[44px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-[#1E42A8] focus:outline-none"
+              className="mt-1 min-h-[44px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-[#5b34e0] focus:outline-none"
             />
           </div>
           <div>
@@ -575,7 +575,7 @@ export default function PersonalizeBriefPanel({
               rows={2}
               value={draft.evaluatorPersona}
               onChange={(e) => setDraft((p) => ({ ...p, evaluatorPersona: e.target.value }))}
-              className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2 text-[13px] text-slate-800 focus:border-[#1E42A8] focus:outline-none"
+              className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2 text-[13px] text-slate-800 focus:border-[#5b34e0] focus:outline-none"
             />
           </div>
         </div>
@@ -601,7 +601,7 @@ export default function PersonalizeBriefPanel({
               }))
             }
             placeholder="e.g. 2500"
-            className="mt-1 min-h-[44px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-[13px] tabular-nums text-slate-900 focus:border-[#1E42A8] focus:outline-none"
+            className="mt-1 min-h-[44px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-[13px] tabular-nums text-slate-900 focus:border-[#5b34e0] focus:outline-none"
           />
         </div>
         <div>
@@ -622,7 +622,7 @@ export default function PersonalizeBriefPanel({
               }))
             }
             placeholder="e.g. 6"
-            className="mt-1 min-h-[44px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-[13px] tabular-nums text-slate-900 focus:border-[#1E42A8] focus:outline-none"
+            className="mt-1 min-h-[44px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-[13px] tabular-nums text-slate-900 focus:border-[#5b34e0] focus:outline-none"
           />
         </div>
         <div>
@@ -642,7 +642,7 @@ export default function PersonalizeBriefPanel({
               }))
             }
             placeholder="e.g. 3"
-            className="mt-1 min-h-[44px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-[13px] tabular-nums text-slate-900 focus:border-[#1E42A8] focus:outline-none"
+            className="mt-1 min-h-[44px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-[13px] tabular-nums text-slate-900 focus:border-[#5b34e0] focus:outline-none"
           />
         </div>
       </div>
@@ -671,7 +671,7 @@ export default function PersonalizeBriefPanel({
                   }))
                 }
                 placeholder={fallback}
-                className="min-h-[40px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-[13px] text-slate-800 focus:border-[#1E42A8] focus:outline-none"
+                className="min-h-[40px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-[13px] text-slate-800 focus:border-[#5b34e0] focus:outline-none"
               />
             ))}
           </div>
@@ -702,7 +702,7 @@ export default function PersonalizeBriefPanel({
                   aria-label={`Criterion ${idx + 1} name`}
                   value={c.name}
                   onChange={(e) => updateCriterion(idx, { name: e.target.value })}
-                  className="min-h-[36px] min-w-0 flex-1 rounded border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-900 focus:border-[#1E42A8] focus:outline-none"
+                  className="min-h-[36px] min-w-0 flex-1 rounded border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-900 focus:border-[#5b34e0] focus:outline-none"
                 />
                 <input
                   type="number"
@@ -712,7 +712,7 @@ export default function PersonalizeBriefPanel({
                     updateCriterion(idx, { weightPct: e.target.value ? Number(e.target.value) : null })
                   }
                   placeholder="%"
-                  className="min-h-[36px] w-14 rounded border border-slate-300 bg-white px-1.5 py-1 text-xs tabular-nums text-slate-900 focus:border-[#1E42A8] focus:outline-none"
+                  className="min-h-[36px] w-14 rounded border border-slate-300 bg-white px-1.5 py-1 text-xs tabular-nums text-slate-900 focus:border-[#5b34e0] focus:outline-none"
                 />
                 <button
                   type="button"
@@ -771,7 +771,7 @@ export default function PersonalizeBriefPanel({
                 type="button"
                 disabled={aiLoading}
                 onClick={onCompileConjectureOutcome}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-md border border-[#1E42A8] bg-white px-3 py-2 text-xs font-semibold text-[#1E42A8] transition-colors duration-150 hover:bg-blue-50 disabled:opacity-50"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-md border border-[#5b34e0] bg-white px-3 py-2 text-xs font-semibold text-[#5b34e0] transition-colors duration-150 hover:bg-blue-50 disabled:opacity-50"
               >
                 <FileCheck2 className="h-4 w-4" />
                 <span>Compile Null-Safe Outcome Report</span>
@@ -787,7 +787,7 @@ export default function PersonalizeBriefPanel({
           <button
             type="button"
             onClick={handleApply}
-            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-md bg-[#1E42A8] px-3 py-2 text-[13px] font-medium text-white transition-colors duration-150 hover:bg-[#17358A]"
+            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-md bg-[#5b34e0] px-3 py-2 text-[13px] font-medium text-white transition-colors duration-150 hover:bg-[#17358A]"
           >
             <Check className="h-4 w-4" />
             <span>Apply to Notebook</span>
@@ -810,7 +810,7 @@ export default function PersonalizeBriefPanel({
           onClick={() => onRunRubricCritique(draft)}
           className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-slate-300 bg-slate-50 px-3 py-2 text-[13px] font-medium text-slate-900 transition-colors duration-150 hover:bg-slate-100 disabled:opacity-50"
         >
-          <ClipboardCheck className="h-4 w-4 text-[#1E42A8]" />
+          <ClipboardCheck className="h-4 w-4 text-[#5b34e0]" />
           <span>{critiqueLoading ? 'Scoring draft against rubric...' : 'Run Rubric Critique'}</span>
         </button>
 
@@ -855,7 +855,7 @@ export default function PersonalizeBriefPanel({
                       `Lift ${cs.criterionName}`
                     )
                   }
-                  className="mt-1.5 inline-flex min-h-[34px] items-center rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-[#1E42A8] transition-colors duration-150 hover:bg-slate-50 disabled:opacity-50"
+                  className="mt-1.5 inline-flex min-h-[34px] items-center rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-[#5b34e0] transition-colors duration-150 hover:bg-slate-50 disabled:opacity-50"
                 >
                   Apply Lift to {cs.targetSection}
                 </button>

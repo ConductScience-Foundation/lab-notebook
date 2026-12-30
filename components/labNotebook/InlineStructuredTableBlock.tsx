@@ -217,7 +217,7 @@ export function InlineStructuredTableBlock({
           >
             {table.collapsed ? <ChevronRight size={15} aria-hidden='true' /> : <ChevronDown size={15} aria-hidden='true' />}
           </button>
-          <FileSpreadsheet size={16} color='#4F46E5' aria-hidden='true' />
+          <FileSpreadsheet size={16} color='#5b34e0' aria-hidden='true' />
           <input
             type='text'
             className={styles.structuredTitleInput}

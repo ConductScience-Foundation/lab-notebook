@@ -222,7 +222,7 @@ export default function CommandPaletteModal({
     >
       <div className="flex max-h-[78vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 shadow-2xl">
         <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3">
-          <Search className="h-5 w-5 shrink-0 text-[#1E42A8]" />
+          <Search className="h-5 w-5 shrink-0 text-[#5b34e0]" />
           <input
             ref={inputRef}
             id="ln-cmd-palette-title"
@@ -276,7 +276,7 @@ export default function CommandPaletteModal({
             <div className="space-y-1.5">
               <div className="flex items-center justify-between px-1 text-xs font-semibold text-slate-600">
                 <span className="inline-flex items-center gap-1.5">
-                  <BookOpen className="h-3.5 w-3.5 text-[#1E42A8]" />
+                  <BookOpen className="h-3.5 w-3.5 text-[#5b34e0]" />
                   <span>Switch Target Journal Writer</span>
                 </span>
                 {searchingJournals && <span>Searching...</span>}
@@ -301,7 +301,7 @@ export default function CommandPaletteModal({
                     });
                     onClose();
                   }}
-                  className="flex min-h-[52px] w-full items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left transition-colors duration-150 hover:border-[#1E42A8] hover:bg-blue-50/50"
+                  className="flex min-h-[52px] w-full items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left transition-colors duration-150 hover:border-[#5b34e0] hover:bg-blue-50/50"
                 >
                   <WriterImprintIcon
                     title={item.title}
@@ -336,10 +336,10 @@ export default function CommandPaletteModal({
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 text-sm font-medium text-slate-900">
-                      {cmd.id === 'cmd-import' && <FileUp className="h-4 w-4 text-[#1E42A8]" />}
-                      {cmd.id === 'cmd-history' && <GitBranch className="h-4 w-4 text-[#1E42A8]" />}
-                      {cmd.id === 'cmd-focus' && <Maximize2 className="h-4 w-4 text-[#1E42A8]" />}
-                      {cmd.id === 'cmd-read-toggle' && <Eye className="h-4 w-4 text-[#1E42A8]" />}
+                      {cmd.id === 'cmd-import' && <FileUp className="h-4 w-4 text-[#5b34e0]" />}
+                      {cmd.id === 'cmd-history' && <GitBranch className="h-4 w-4 text-[#5b34e0]" />}
+                      {cmd.id === 'cmd-focus' && <Maximize2 className="h-4 w-4 text-[#5b34e0]" />}
+                      {cmd.id === 'cmd-read-toggle' && <Eye className="h-4 w-4 text-[#5b34e0]" />}
                       <span>{cmd.title}</span>
                     </div>
                     <div className="mt-0.5 text-xs text-slate-600">{cmd.subtitle}</div>

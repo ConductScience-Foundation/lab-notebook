@@ -501,7 +501,7 @@ export function DataLibraryPanel({
             style={{
               border: '1px solid #d7dce5',
               borderRadius: 12,
-              background: '#f8fafc',
+              background: '#f6f5fb',
               padding: 16,
               marginBottom: 20,
             }}
@@ -572,7 +572,7 @@ export function DataLibraryPanel({
                 gap: 8,
                 marginTop: 8,
                 fontSize: 12,
-                color: '#334155',
+                color: '#484563',
               }}
             >
               <code style={{ overflowWrap: 'anywhere' }}>
@@ -600,8 +600,8 @@ export function DataLibraryPanel({
                 <div
                   style={{
                     overflowX: 'auto',
-                    borderTop: '1px solid #cbd5e1',
-                    borderBottom: '1px solid #cbd5e1',
+                    borderTop: '1px solid #c9c7dc',
+                    borderBottom: '1px solid #c9c7dc',
                     background: '#ffffff',
                   }}
                 >
@@ -614,9 +614,9 @@ export function DataLibraryPanel({
                     }}
                   >
                     <thead>
-                      <tr style={{ borderBottom: '1px solid #cbd5e1', textAlign: 'left' }}>
+                      <tr style={{ borderBottom: '1px solid #c9c7dc', textAlign: 'left' }}>
                         {pulledTable.headers.map((h) => (
-                          <th key={h} style={{ padding: '8px 10px', fontWeight: 600, color: '#0f172a' }}>
+                          <th key={h} style={{ padding: '8px 10px', fontWeight: 600, color: '#191247' }}>
                             {h}
                           </th>
                         ))}
@@ -624,11 +624,11 @@ export function DataLibraryPanel({
                     </thead>
                     <tbody>
                       {pulledTable.rows.slice(0, 8).map((row, rIdx) => (
-                        <tr key={rIdx} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                        <tr key={rIdx} style={{ borderBottom: '1px solid #e3e2ec' }}>
                           {row.map((cell, cIdx) => (
                             <td
                               key={cIdx}
-                              style={{ padding: '7px 10px', color: '#1e293b', maxWidth: 260, overflowWrap: 'anywhere' }}
+                              style={{ padding: '7px 10px', color: '#191247', maxWidth: 260, overflowWrap: 'anywhere' }}
                             >
                               {cell}
                             </td>

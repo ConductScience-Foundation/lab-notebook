@@ -263,7 +263,7 @@ export default function WriterStorePicker({
           onClick={() => switchDestination('journal')}
           className={`min-h-[38px] flex-1 border-b-2 px-2.5 py-1.5 font-medium transition-colors duration-150 ${
             effectiveDestination === 'journal'
-              ? 'border-[#4F46E5] text-slate-900 font-semibold'
+              ? 'border-[#5b34e0] text-slate-900 font-semibold'
               : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
@@ -276,7 +276,7 @@ export default function WriterStorePicker({
           onClick={() => switchDestination('personalized')}
           className={`min-h-[38px] flex-1 border-b-2 px-2.5 py-1.5 font-medium transition-colors duration-150 ${
             effectiveDestination === 'personalized'
-              ? 'border-[#4F46E5] text-slate-900 font-semibold'
+              ? 'border-[#5b34e0] text-slate-900 font-semibold'
               : 'border-transparent text-slate-600 hover:text-slate-900'
           }`}
         >
@@ -337,7 +337,7 @@ export default function WriterStorePicker({
             }}
             placeholder="Search journal, publisher, or ISSN..."
             aria-label="Search scholarly journals by title, publisher, or ISSN"
-            className="min-h-[44px] w-full rounded-md border border-slate-300 bg-white pl-9 pr-9 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#1E42A8] focus:outline-none"
+            className="min-h-[44px] w-full rounded-md border border-slate-300 bg-white pl-9 pr-9 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#5b34e0] focus:outline-none"
           />
           {(query || inlineOpen) && (
             <button
@@ -361,7 +361,7 @@ export default function WriterStorePicker({
           type="button"
           onClick={() => setModalOpen(true)}
           aria-label="Browse 36,649 Journal Writers & Rules (Full View)"
-          className="inline-flex min-h-[36px] items-center gap-1.5 text-[13px] font-medium text-[#4F46E5] transition-colors duration-150 hover:text-[#4338CA] hover:underline"
+          className="inline-flex min-h-[36px] items-center gap-1.5 text-[13px] font-medium text-[#5b34e0] transition-colors duration-150 hover:text-[#4825bd] hover:underline"
         >
           <Maximize2 className="h-3.5 w-3.5" />
           <span>Browse all {totalCatalog.toLocaleString()} journals &amp; rules</span>
@@ -375,7 +375,7 @@ export default function WriterStorePicker({
             value={specialty}
             onChange={(e) => setSpecialty(e.target.value)}
             aria-label="Filter journals by specialty"
-            className="min-h-[44px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-800 focus:border-[#1E42A8] focus:outline-none"
+            className="min-h-[44px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-800 focus:border-[#5b34e0] focus:outline-none"
           >
             {WRITER_SPECIALTIES.map((sp) => (
               <option key={sp} value={sp}>
@@ -391,7 +391,7 @@ export default function WriterStorePicker({
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="font-medium text-[#1E42A8] hover:underline"
+              className="font-medium text-[#5b34e0] hover:underline"
             >
               Expand window
             </button>
@@ -407,7 +407,7 @@ export default function WriterStorePicker({
                   onClick={() => handleChooseEntry(item)}
                   className={`flex min-h-[48px] w-full items-center gap-2.5 rounded-md border px-2.5 py-2 text-left transition-colors duration-150 ${
                     isSelected
-                      ? 'border-[#1E42A8] bg-blue-50/70'
+                      ? 'border-[#5b34e0] bg-blue-50/70'
                       : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
                   }`}
                 >
@@ -427,7 +427,7 @@ export default function WriterStorePicker({
                       {` · ${item.specialty}`}
                     </div>
                   </div>
-                  {isSelected && <Check className="h-4 w-4 shrink-0 text-[#1E42A8]" />}
+                  {isSelected && <Check className="h-4 w-4 shrink-0 text-[#5b34e0]" />}
                 </button>
               );
             })}
@@ -444,7 +444,7 @@ export default function WriterStorePicker({
           id="writer-piece-select"
           value={pieceType}
           onChange={(e) => onSelectPieceType(e.target.value as WriterPieceTypeId)}
-          className="mt-1 min-h-[42px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] font-medium text-slate-900 focus:border-[#4F46E5] focus:outline-none"
+          className="mt-1 min-h-[42px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] font-medium text-slate-900 focus:border-[#5b34e0] focus:outline-none"
         >
           {CANONICAL_STORE_PIECE_TYPES.map((pt) => (
             <option key={pt.id} value={pt.id}>
@@ -457,7 +457,7 @@ export default function WriterStorePicker({
       {/* Compact 1-Line Journal Formatting Rules Summary */}
       <div className="flex items-center justify-between gap-2 border-t border-slate-200 pt-2.5 text-[13px] text-slate-600">
         <span className="inline-flex items-center gap-1.5 font-medium text-slate-800">
-          <BookOpen className="h-3.5 w-3.5 text-[#4F46E5]" />
+          <BookOpen className="h-3.5 w-3.5 text-[#5b34e0]" />
           <span>Journal rules</span>
         </span>
         <span className="tabular-nums">
@@ -471,7 +471,7 @@ export default function WriterStorePicker({
           <button
             type="button"
             onClick={onApplyStyleDnaOrder}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[13px] font-medium text-[#4F46E5] transition-colors duration-150 hover:bg-indigo-100"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[13px] font-medium text-[#5b34e0] transition-colors duration-150 hover:bg-indigo-100"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             <span>Order Methods after Discussion ({selectedJournal.title})</span>
@@ -504,7 +504,7 @@ export default function WriterStorePicker({
                 );
               }
             }}
-            className="min-h-[38px] min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-[13px] font-medium text-slate-900 focus:border-[#4F46E5] focus:outline-none"
+            className="min-h-[38px] min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-[13px] font-medium text-slate-900 focus:border-[#5b34e0] focus:outline-none"
           >
             {WRITER_ENGINE_OPTIONS.map((opt) => (
               <option key={opt.id} value={opt.id}>
@@ -526,7 +526,7 @@ export default function WriterStorePicker({
           type="button"
           disabled={aiLoading}
           onClick={() => (isResearcherPlus ? onRestyleSection() : onOpenUpgrade())}
-          className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-md bg-[#4F46E5] px-3.5 py-2.5 text-[13px] font-semibold text-white transition-colors duration-150 hover:bg-[#4338CA] disabled:opacity-50"
+          className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-md bg-[#5b34e0] px-3.5 py-2.5 text-[13px] font-semibold text-white transition-colors duration-150 hover:bg-[#4825bd] disabled:opacity-50"
         >
           {!isResearcherPlus && <Lock className="h-4 w-4" />}
           <span>
@@ -585,7 +585,7 @@ export default function WriterStorePicker({
                   onChange={(e) => onChangeAuthorExemplars(e.target.value)}
                   rows={3}
                   placeholder="Paste 1 to 2 paragraphs from one of your published papers to anchor sentence cadence..."
-                  className="mt-1.5 w-full rounded-md border border-slate-300 bg-white p-2.5 text-[13px] text-slate-800 focus:border-[#4F46E5] focus:outline-none"
+                  className="mt-1.5 w-full rounded-md border border-slate-300 bg-white p-2.5 text-[13px] text-slate-800 focus:border-[#5b34e0] focus:outline-none"
                 />
               )}
             </div>
@@ -620,7 +620,7 @@ export default function WriterStorePicker({
                 type="checkbox"
                 checked={zeroEgressOnly}
                 onChange={(e) => onToggleZeroEgress(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300 text-[#4F46E5]"
+                className="h-4 w-4 rounded border-slate-300 text-[#5b34e0]"
               />
             </label>
           )}
@@ -631,7 +631,7 @@ export default function WriterStorePicker({
                 type="button"
                 disabled={aiLoading}
                 onClick={onOpenSurgery}
-                className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-md border border-[#4F46E5] bg-white px-3 py-2 text-[13px] font-semibold text-[#4F46E5] transition-colors duration-150 hover:bg-indigo-50 disabled:opacity-50"
+                className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-md border border-[#5b34e0] bg-white px-3 py-2 text-[13px] font-semibold text-[#5b34e0] transition-colors duration-150 hover:bg-indigo-50 disabled:opacity-50"
               >
                 <Wand2 className="h-4 w-4" />
                 <span>
@@ -667,7 +667,7 @@ export default function WriterStorePicker({
                 onClick={onOpenVersionHistory}
                 className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-slate-50 px-3 py-1.5 text-[13px] font-medium text-slate-800 transition-colors duration-150 hover:bg-slate-100"
               >
-                <GitBranch className="h-3.5 w-3.5 text-[#4F46E5]" />
+                <GitBranch className="h-3.5 w-3.5 text-[#5b34e0]" />
                 <span className="tabular-nums">
                   Version History &amp; Diffs{typeof commitCount === 'number' ? ` (${commitCount})` : ''}
                 </span>
@@ -715,14 +715,14 @@ export default function WriterStorePicker({
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={`Search ${totalCatalog.toLocaleString()} journals, publishers, or ISSNs (e.g. npj Digital Medicine, JAMA, 2398-6352)...`}
                   aria-label="Search full journal catalog"
-                  className="min-h-[48px] w-full rounded-lg border border-slate-300 bg-white pl-11 pr-4 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-[#1E42A8] focus:outline-none"
+                  className="min-h-[48px] w-full rounded-lg border border-slate-300 bg-white pl-11 pr-4 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-[#5b34e0] focus:outline-none"
                 />
               </div>
               <select
                 value={specialty}
                 onChange={(e) => setSpecialty(e.target.value)}
                 aria-label="Filter full catalog by specialty"
-                className="min-h-[48px] rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 focus:border-[#1E42A8] focus:outline-none"
+                className="min-h-[48px] rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 focus:border-[#5b34e0] focus:outline-none"
               >
                 {WRITER_SPECIALTIES.map((sp) => (
                   <option key={sp} value={sp}>
@@ -749,7 +749,7 @@ export default function WriterStorePicker({
                     onClick={() => handleChooseEntry(item)}
                     className={`flex min-h-[72px] items-start gap-3 rounded-lg border p-3 text-left transition-colors duration-150 ${
                       isSelected
-                        ? 'border-[#1E42A8] bg-blue-50/70'
+                        ? 'border-[#5b34e0] bg-blue-50/70'
                         : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
                     }`}
                   >
@@ -772,7 +772,7 @@ export default function WriterStorePicker({
                         {item.cslStyleTitle ? ` · ${item.cslStyleTitle}` : ''}
                       </div>
                     </div>
-                    {isSelected && <Check className="mt-1 h-5 w-5 shrink-0 text-[#1E42A8]" />}
+                    {isSelected && <Check className="mt-1 h-5 w-5 shrink-0 text-[#5b34e0]" />}
                   </button>
                 );
               })}

@@ -480,11 +480,11 @@ export function InlineFigureComposer({
     <div
       role='region'
       aria-label='Inline figure box'
-      className='my-3 space-y-3.5 rounded-xl border border-[#C7D2FE] bg-[#FAFAFA] p-4 shadow-sm'
+      className='my-3 space-y-3.5 rounded-xl border border-[#C7D2FE] bg-[#f6f5fb] p-4 shadow-sm'
     >
       <div className='flex flex-wrap items-start justify-between gap-2'>
         <div>
-          <h3 className='text-base font-semibold text-[#111827]'>
+          <h3 className='text-base font-semibold text-[#191247]'>
             Insert figure into manuscript
           </h3>
           <p className='text-[13px] text-[#15803D]'>{sourceLabel}</p>
@@ -505,7 +505,7 @@ export function InlineFigureComposer({
           <button
             type='button'
             onClick={() => fileRef.current?.click()}
-            className='min-h-[44px] rounded-lg border border-[#D1D5DB] bg-white px-3 py-1 font-medium text-[#374151] transition-colors duration-150 hover:bg-[#F0F2F5] sm:min-h-[34px]'
+            className='min-h-[44px] rounded-lg border border-[#c9c7dc] bg-white px-3 py-1 font-medium text-[#484563] transition-colors duration-150 hover:bg-[#F0F2F5] sm:min-h-[34px]'
           >
             Upload CSV / Excel
           </button>
@@ -514,7 +514,7 @@ export function InlineFigureComposer({
               key={tbl.id}
               type='button'
               onClick={() => handleUseTable(tbl)}
-              className='min-h-[44px] rounded-lg border border-[#D1D5DB] bg-white px-3 py-1 font-medium text-[#374151] transition-colors duration-150 hover:bg-[#F0F2F5] sm:min-h-[34px]'
+              className='min-h-[44px] rounded-lg border border-[#c9c7dc] bg-white px-3 py-1 font-medium text-[#484563] transition-colors duration-150 hover:bg-[#F0F2F5] sm:min-h-[34px]'
             >
               Use Table {tbl.number}
             </button>
@@ -522,7 +522,7 @@ export function InlineFigureComposer({
           <button
             type='button'
             onClick={() => onOpenFullStudio(draft)}
-            className='min-h-[44px] rounded-lg border border-[#D1D5DB] bg-white px-3 py-1 font-medium text-[#374151] transition-colors duration-150 hover:bg-[#F0F2F5] sm:min-h-[34px]'
+            className='min-h-[44px] rounded-lg border border-[#c9c7dc] bg-white px-3 py-1 font-medium text-[#484563] transition-colors duration-150 hover:bg-[#F0F2F5] sm:min-h-[34px]'
           >
             Fine-tune in Studio
           </button>
@@ -530,7 +530,7 @@ export function InlineFigureComposer({
             type='button'
             onClick={onClose}
             aria-label='Close inline figure box'
-            className='min-h-[44px] rounded-lg px-2.5 py-1 font-medium text-[#6B7280] transition-colors duration-150 hover:bg-[#ECEEF2] hover:text-[#111827] sm:min-h-[34px]'
+            className='min-h-[44px] rounded-lg px-2.5 py-1 font-medium text-[#56546f] transition-colors duration-150 hover:bg-[#eeedf5] hover:text-[#191247] sm:min-h-[34px]'
           >
             Close
           </button>
@@ -538,8 +538,8 @@ export function InlineFigureComposer({
       </div>
 
       {seed.selectedText && (
-        <div className='rounded-lg border border-[#ECEEF2] bg-white px-3 py-2 text-[13px] text-[#374151]'>
-          <span className='font-semibold text-[#111827]'>Selected data: </span>
+        <div className='rounded-lg border border-[#eeedf5] bg-white px-3 py-2 text-[13px] text-[#484563]'>
+          <span className='font-semibold text-[#191247]'>Selected data: </span>
           {seed.selectedText.length > 220 ? `${seed.selectedText.slice(0, 220)}...` : seed.selectedText}
         </div>
       )}
@@ -551,12 +551,12 @@ export function InlineFigureComposer({
           onChange={(e) => setPromptOrData(e.target.value)}
           placeholder='Describe what you want to visualize, or paste numbers / CSV rows to autofit...'
           aria-label='Describe figure or paste data for inline figure box'
-          className='min-h-[44px] flex-1 rounded-lg border border-[#D1D5DB] bg-white px-3.5 py-2 text-sm text-[#111827] placeholder:text-[#6B7280] focus:border-[#4F46E5] focus:outline-none'
+          className='min-h-[44px] flex-1 rounded-lg border border-[#c9c7dc] bg-white px-3.5 py-2 text-sm text-[#191247] placeholder:text-[#56546f] focus:border-[#5b34e0] focus:outline-none'
         />
         <button
           type='submit'
           disabled={building || !promptOrData.trim()}
-          className='inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-[#4F46E5] px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#4338CA] disabled:opacity-50'
+          className='inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-[#5b34e0] px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#4825bd] disabled:opacity-50'
         >
           {building ? 'Autofitting...' : 'Autofit visual'}
         </button>
@@ -571,9 +571,9 @@ export function InlineFigureComposer({
         compact
       />
 
-      <div className='flex flex-wrap items-center gap-3 rounded-lg border border-[#ECEEF2] bg-white px-3 py-2 text-[13px] text-[#111827]'>
+      <div className='flex flex-wrap items-center gap-3 rounded-lg border border-[#eeedf5] bg-white px-3 py-2 text-[13px] text-[#191247]'>
         <label className='inline-flex items-center gap-1.5'>
-          <span className='font-medium text-[#374151]'>Palette</span>
+          <span className='font-medium text-[#484563]'>Palette</span>
           <select
             value={draft.paletteId || 'journal-default'}
             onChange={(e) =>
@@ -584,7 +584,7 @@ export function InlineFigureComposer({
               }))
             }
             aria-label='Inline figure color palette'
-            className='min-h-[44px] rounded border border-[#D1D5DB] bg-white px-2 py-1 text-[13px] sm:min-h-[32px]'
+            className='min-h-[44px] rounded border border-[#c9c7dc] bg-white px-2 py-1 text-[13px] sm:min-h-[32px]'
           >
             {FIGURE_PALETTE_LIST.map((p) => (
               <option key={p.id} value={p.id}>
@@ -595,7 +595,7 @@ export function InlineFigureComposer({
         </label>
 
         <label className='inline-flex items-center gap-1.5'>
-          <span className='font-medium text-[#374151]'>Font</span>
+          <span className='font-medium text-[#484563]'>Font</span>
           <select
             value={draft.fontFamilyId || 'journal-default'}
             onChange={(e) =>
@@ -606,7 +606,7 @@ export function InlineFigureComposer({
               }))
             }
             aria-label='Inline figure font family'
-            className='min-h-[44px] rounded border border-[#D1D5DB] bg-white px-2 py-1 text-[13px] sm:min-h-[32px]'
+            className='min-h-[44px] rounded border border-[#c9c7dc] bg-white px-2 py-1 text-[13px] sm:min-h-[32px]'
           >
             {FIGURE_FONT_LIST.map((f) => (
               <option key={f.id} value={f.id}>
@@ -617,7 +617,7 @@ export function InlineFigureComposer({
         </label>
 
         <label className='inline-flex items-center gap-1.5'>
-          <span className='font-medium text-[#374151]'>Labels</span>
+          <span className='font-medium text-[#484563]'>Labels</span>
           <select
             value={draft.labelMode || 'repel'}
             onChange={(e) =>
@@ -628,7 +628,7 @@ export function InlineFigureComposer({
               }))
             }
             aria-label='Inline figure point label mode'
-            className='min-h-[44px] rounded border border-[#D1D5DB] bg-white px-2 py-1 text-[13px] sm:min-h-[32px]'
+            className='min-h-[44px] rounded border border-[#c9c7dc] bg-white px-2 py-1 text-[13px] sm:min-h-[32px]'
           >
             <option value='repel'>Smart repel (no overlap)</option>
             <option value='legend'>Side legend</option>
@@ -638,7 +638,7 @@ export function InlineFigureComposer({
         </label>
       </div>
 
-      <div className='overflow-x-auto rounded-xl border border-[#ECEEF2] bg-white p-3'>
+      <div className='overflow-x-auto rounded-xl border border-[#eeedf5] bg-white p-3'>
         <div
           aria-label='Inline publication figure preview'
           className='flex justify-center'
@@ -648,33 +648,33 @@ export function InlineFigureComposer({
 
       <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2'>
         <label className='flex flex-col gap-1 text-[13px]'>
-          <span className='font-medium text-[#374151]'>Figure title</span>
+          <span className='font-medium text-[#484563]'>Figure title</span>
           <input
             type='text'
             value={draft.title}
             onChange={(e) => setDraft((prev) => ({ ...prev, title: e.target.value }))}
-            className='min-h-[40px] rounded-lg border border-[#D1D5DB] bg-white px-3 py-1.5 text-sm text-[#111827]'
+            className='min-h-[40px] rounded-lg border border-[#c9c7dc] bg-white px-3 py-1.5 text-sm text-[#191247]'
           />
         </label>
         <label className='flex flex-col gap-1 text-[13px]'>
-          <span className='font-medium text-[#374151]'>Figure caption</span>
+          <span className='font-medium text-[#484563]'>Figure caption</span>
           <input
             type='text'
             value={draft.caption}
             onChange={(e) => setDraft((prev) => ({ ...prev, caption: e.target.value }))}
-            className='min-h-[40px] rounded-lg border border-[#D1D5DB] bg-white px-3 py-1.5 text-sm text-[#111827]'
+            className='min-h-[40px] rounded-lg border border-[#c9c7dc] bg-white px-3 py-1.5 text-sm text-[#191247]'
           />
         </label>
       </div>
 
       <div className='flex flex-wrap items-center justify-between gap-2 pt-1'>
-        <span className='text-[13px] text-[#6B7280]'>
+        <span className='text-[13px] text-[#56546f]'>
           Click any visual above to autofit your numbers immediately.
         </span>
         <button
           type='button'
           onClick={handleInsert}
-          className='inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#4F46E5] px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#4338CA]'
+          className='inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#5b34e0] px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#4825bd]'
         >
           Insert Figure {draft.number} into manuscript
         </button>

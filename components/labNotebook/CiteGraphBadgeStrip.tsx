@@ -116,7 +116,7 @@ export default function CiteGraphBadgeStrip({
           onClick={() => void fetchEvidence()}
           className="inline-flex min-h-[34px] items-center gap-1.5 rounded border border-slate-300 bg-white px-2.5 py-1 text-[13px] font-medium text-slate-700 transition-colors duration-150 hover:bg-slate-50 disabled:opacity-50"
         >
-          <Network className="h-3.5 w-3.5 text-[#4F46E5]" />
+          <Network className="h-3.5 w-3.5 text-[#5b34e0]" />
           <span>{loading || prefetching ? 'Checking citing papers...' : 'Check citing papers'}</span>
         </button>
         {err && <span className="text-[13px] text-red-700">{err}</span>}
@@ -165,7 +165,7 @@ export default function CiteGraphBadgeStrip({
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="inline-flex min-h-[32px] items-center gap-1 font-medium text-[#4F46E5] hover:underline"
+            className="inline-flex min-h-[32px] items-center gap-1 font-medium text-[#5b34e0] hover:underline"
           >
             {expanded ? (
               <>
@@ -220,7 +220,7 @@ export default function CiteGraphBadgeStrip({
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 tabular-nums text-[#4F46E5] hover:underline"
+                      className="inline-flex items-center gap-1 tabular-nums text-[#5b34e0] hover:underline"
                     >
                       <span>{refLabel}</span>
                       <ExternalLink className="h-3 w-3" />

@@ -5910,7 +5910,7 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
             }}
           >
           {dragActive && (
-            <div className='mx-4 mt-3 rounded-lg border-2 border-dashed border-[#1E42A8] bg-blue-50/80 px-4 py-3 text-center text-sm font-semibold text-[#1E42A8]'>
+            <div className='mx-4 mt-3 rounded-lg border-2 border-dashed border-[#5b34e0] bg-blue-50/80 px-4 py-3 text-center text-sm font-semibold text-[#5b34e0]'>
               Drop Word (.docx), Markdown (.md), LaTeX (.tex), Dataset (.csv), or .labitem.zip to import directly
             </div>
           )}
@@ -6909,7 +6909,7 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
                               </div>
                             </div>
                             {ribbonOpen && (
-                              <div className='mb-3 rounded-lg border border-[#ECEEF2] bg-[#FAFAFA] p-3'>
+                              <div className='mb-3 rounded-lg border border-[#eeedf5] bg-[#f6f5fb] p-3'>
                                 <VisualRecommendationRibbon
                                   recommendations={figRecs}
                                   activeKind={fig.kind}
@@ -7936,7 +7936,7 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
                               type='button'
                               disabled={rewriteLoading}
                               onClick={() => handleOpenInlineCommentForSection(section, 'ai')}
-                              className='inline-flex min-h-[36px] items-center gap-1.5 rounded-md bg-[#1E42A8] px-3 py-1.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#163282]'
+                              className='inline-flex min-h-[36px] items-center gap-1.5 rounded-md bg-[#5b34e0] px-3 py-1.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#163282]'
                             >
                               Comment with AI Writer
                             </button>
@@ -7949,7 +7949,7 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
                                 });
                                 setSelection(null);
                               }}
-                              className='inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#4F46E5] bg-[#EEF2FF] px-3 py-1.5 text-xs font-semibold text-[#4F46E5] transition-colors duration-150 hover:bg-[#E0E7FF]'
+                              className='inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#5b34e0] bg-[#f1effb] px-3 py-1.5 text-xs font-semibold text-[#5b34e0] transition-colors duration-150 hover:bg-[#eae4fd]'
                             >
                               Visualize selection
                             </button>
@@ -8756,7 +8756,7 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
                         <button
                           type='button'
                           onClick={() => dispatch({ type: 'openFigureStudio', figureId: null })}
-                          className='inline-flex min-h-[38px] items-center justify-center rounded-md bg-[#1E42A8] px-3 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#163282]'
+                          className='inline-flex min-h-[38px] items-center justify-center rounded-md bg-[#5b34e0] px-3 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#163282]'
                         >
                           Open Figure Studio ({doc.figures.length} saved)
                         </button>

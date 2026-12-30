@@ -207,10 +207,10 @@ export default function SubmissionSurgeryModal({
 
                   <div className="rounded-lg border border-slate-300 bg-white p-3.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold uppercase tracking-wide text-[#1E42A8]">
+                      <span className="text-xs font-semibold uppercase tracking-wide text-[#5b34e0]">
                         After Selected Patches
                       </span>
-                      <span className="tabular-nums text-lg font-bold text-[#1E42A8]">
+                      <span className="tabular-nums text-lg font-bold text-[#5b34e0]">
                         {result.after.score}/100
                       </span>
                     </div>
@@ -302,7 +302,7 @@ export default function SubmissionSurgeryModal({
                                   }))
                                 }
                                 aria-label={`Include ${hunk.label} patch`}
-                                className="mt-1 h-4 w-4 rounded border-slate-300 text-[#1E42A8]"
+                                className="mt-1 h-4 w-4 rounded border-slate-300 text-[#5b34e0]"
                               />
                               <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -339,7 +339,7 @@ export default function SubmissionSurgeryModal({
                                     onClick={() =>
                                       setExpandedSection(expanded ? null : hunk.section)
                                     }
-                                    className="inline-flex min-h-[32px] items-center gap-1 font-medium text-[#1E42A8] hover:underline"
+                                    className="inline-flex min-h-[32px] items-center gap-1 font-medium text-[#5b34e0] hover:underline"
                                   >
                                     {expanded ? (
                                       <>
@@ -366,7 +366,7 @@ export default function SubmissionSurgeryModal({
                                       </pre>
                                     </div>
                                     <div className="rounded border border-slate-300 bg-white p-2.5">
-                                      <div className="mb-1 text-xs font-semibold text-[#1E42A8]">
+                                      <div className="mb-1 text-xs font-semibold text-[#5b34e0]">
                                         Proposed ({hunk.proposedWords}w)
                                       </div>
                                       <pre className="max-h-52 overflow-y-auto whitespace-pre-wrap font-sans text-xs leading-relaxed text-slate-900">
@@ -406,7 +406,7 @@ export default function SubmissionSurgeryModal({
                 onClick={onRunSurgery}
                 className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 transition-colors duration-150 hover:bg-slate-100 disabled:opacity-50"
               >
-                <Wand2 className="h-4 w-4 text-[#1E42A8]" />
+                <Wand2 className="h-4 w-4 text-[#5b34e0]" />
                 <span>{result ? 'Re-Run Surgery' : 'Run Surgery Audit'}</span>
               </button>
             </div>
@@ -424,7 +424,7 @@ export default function SubmissionSurgeryModal({
                   type="button"
                   disabled={loading || selectedHunks.length === 0}
                   onClick={() => onAcceptHunks(selectedHunks, result.suggestedSubtitle)}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-[#1E42A8] px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#163282] disabled:opacity-50"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-[#5b34e0] px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#163282] disabled:opacity-50"
                 >
                   <Check className="h-4 w-4" />
                   <span>Accept {selectedHunks.length} Verified Patch(es)</span>

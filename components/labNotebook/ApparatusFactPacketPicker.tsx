@@ -50,7 +50,7 @@ export default function ApparatusFactPacketPicker({
         className="flex min-h-[40px] w-full items-center justify-between gap-2 text-left text-[13px] font-medium text-slate-800 transition-colors duration-150 hover:text-slate-950"
       >
         <span className="inline-flex items-center gap-1.5">
-          <Cpu className="h-4 w-4 text-[#1E42A8]" />
+          <Cpu className="h-4 w-4 text-[#5b34e0]" />
           <span>
             Equipment &amp; materials specs ({lockedEquipment.length} pinned)
           </span>
@@ -73,7 +73,7 @@ export default function ApparatusFactPacketPicker({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search maze, operant chamber, stereotaxic, ConductVision..."
             aria-label="Search ConductScience equipment and materials specs"
-            className="min-h-[40px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#1E42A8] focus:outline-none"
+            className="min-h-[40px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#5b34e0] focus:outline-none"
           />
 
           {toast && (
@@ -118,7 +118,7 @@ export default function ApparatusFactPacketPicker({
                     className={`inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded border px-2 py-1 text-xs font-medium transition-colors duration-150 ${
                       isLocked
                         ? 'border-slate-300 bg-slate-50 text-slate-800 hover:bg-slate-100'
-                        : 'border-[#1E42A8] bg-white text-[#1E42A8] hover:bg-blue-50'
+                        : 'border-[#5b34e0] bg-white text-[#5b34e0] hover:bg-blue-50'
                     }`}
                   >
                     {isLocked ? (

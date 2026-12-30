@@ -289,7 +289,7 @@ export default function AuthorVoicePanel({
     <div className="space-y-2 border-t border-slate-200 pt-3">
       <div className="flex items-center justify-between gap-2">
         <div className="inline-flex items-center gap-1.5 text-[13px] font-medium text-slate-900">
-          <UserCheck className="h-4 w-4 text-[#1E42A8]" />
+          <UserCheck className="h-4 w-4 text-[#5b34e0]" />
           <span>My Voice</span>
         </div>
         <button
@@ -315,7 +315,7 @@ export default function AuthorVoicePanel({
             const found = voices.find((v) => v.id === val) || null;
             onSelectVoice(found);
           }}
-          className="min-h-[42px] min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-[13px] text-slate-900 focus:border-[#1E42A8] focus:outline-none"
+          className="min-h-[42px] min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-[13px] text-slate-900 focus:border-[#5b34e0] focus:outline-none"
         >
           <option value="">Target House Style (Default)</option>
           {voices.map((v) => (
@@ -365,7 +365,7 @@ export default function AuthorVoicePanel({
               value={voiceName}
               onChange={(e) => setVoiceName(e.target.value)}
               placeholder="e.g., Shuhan Direct Clinical, Asad Narrative"
-              className="mt-1 min-h-[40px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-[13px] text-slate-900 focus:border-[#1E42A8] focus:outline-none"
+              className="mt-1 min-h-[40px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-[13px] text-slate-900 focus:border-[#5b34e0] focus:outline-none"
             />
           </div>
 
@@ -418,7 +418,7 @@ export default function AuthorVoicePanel({
                 value={writingSample}
                 onChange={(e) => setWritingSample(e.target.value)}
                 placeholder="Paste 1 to 3 paragraphs from your own published papers, grants, or essays..."
-                className="w-full rounded-md border border-slate-300 bg-white p-2 text-xs text-slate-800 focus:border-[#1E42A8] focus:outline-none"
+                className="w-full rounded-md border border-slate-300 bg-white p-2 text-xs text-slate-800 focus:border-[#5b34e0] focus:outline-none"
               />
             </div>
           )}
@@ -434,7 +434,7 @@ export default function AuthorVoicePanel({
                   value={orcidQuery}
                   onChange={(e) => setOrcidQuery(e.target.value)}
                   placeholder="0000-0002-1234-5678 or Author Name"
-                  className="min-h-[40px] min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-[#1E42A8] focus:outline-none"
+                  className="min-h-[40px] min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-[#5b34e0] focus:outline-none"
                 />
                 <button
                   type="button"
@@ -489,7 +489,7 @@ export default function AuthorVoicePanel({
                 value={spokenText}
                 onChange={(e) => setSpokenText(e.target.value)}
                 placeholder="Spoken transcript appears here (or paste voice memo text)..."
-                className="w-full rounded-md border border-slate-300 bg-white p-2 text-xs text-slate-800 focus:border-[#1E42A8] focus:outline-none"
+                className="w-full rounded-md border border-slate-300 bg-white p-2 text-xs text-slate-800 focus:border-[#5b34e0] focus:outline-none"
               />
               {spokenText.trim().length >= 20 && onInsertSpokenDraft && (
                 <button
@@ -498,7 +498,7 @@ export default function AuthorVoicePanel({
                     const cleaned = cleanSpokenTranscript(spokenText);
                     if (cleaned.cleanedText) onInsertSpokenDraft(cleaned.cleanedText);
                   }}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-[#1E42A8] hover:bg-slate-100"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-[#5b34e0] hover:bg-slate-100"
                 >
                   <MicOff className="h-3.5 w-3.5" />
                   <span>Insert Cleaned Spoken Draft into Active Section</span>

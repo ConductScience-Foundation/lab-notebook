@@ -112,13 +112,13 @@ export default function StoryAnglesModal({
               onChange={(e) => setCustomFocus(e.target.value)}
               disabled={loadingAngles || rewriteProgress.active}
               placeholder='Optional focus or custom angle (e.g., clinical AI safety, S50/S80 saturation, or brief report)...'
-              className='min-h-[44px] flex-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 placeholder:text-slate-500 focus:border-[#1E42A8] focus:outline-none'
+              className='min-h-[44px] flex-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 placeholder:text-slate-500 focus:border-[#5b34e0] focus:outline-none'
             />
             <button
               type='button'
               onClick={() => onGenerateAngles(customFocus.trim())}
               disabled={loadingAngles || rewriteProgress.active}
-              className='min-h-[44px] shrink-0 rounded-md bg-[#1E42A8] px-4 py-2 text-[13px] font-semibold text-white transition-colors duration-150 hover:bg-[#173486] disabled:opacity-60'
+              className='min-h-[44px] shrink-0 rounded-md bg-[#5b34e0] px-4 py-2 text-[13px] font-semibold text-white transition-colors duration-150 hover:bg-[#173486] disabled:opacity-60'
             >
               {loadingAngles
                 ? 'Analyzing manuscript...'
@@ -131,7 +131,7 @@ export default function StoryAnglesModal({
             <span className='truncate'>
               Current draft: <strong className='text-slate-800'>{manuscriptTitle || 'Untitled Manuscript'}</strong> ({currentJournalTitle})
             </span>
-            {engineLabel && <span className='font-medium text-[#1E42A8]'>Engine: {engineLabel}</span>}
+            {engineLabel && <span className='font-medium text-[#5b34e0]'>Engine: {engineLabel}</span>}
           </div>
         </div>
 
@@ -141,14 +141,14 @@ export default function StoryAnglesModal({
               <strong className='text-slate-900'>
                 Rewriting manuscript around: {rewriteProgress.angleLabel}
               </strong>
-              <span className='font-medium text-[#1E42A8]'>
+              <span className='font-medium text-[#5b34e0]'>
                 {rewriteProgress.completedCount}/{rewriteProgress.totalCount} sections ({pct}%)
               </span>
             </div>
             <p className='mt-1 text-[13px] text-slate-700'>{rewriteProgress.statusMessage}</p>
             <div className='mt-2 h-2 w-full overflow-hidden rounded-full bg-blue-100'>
               <div
-                className='h-full rounded-full bg-[#1E42A8] transition-[width] duration-200'
+                className='h-full rounded-full bg-[#5b34e0] transition-[width] duration-200'
                 style={{ width: `${Math.max(8, pct)}%` }}
               />
             </div>
@@ -185,13 +185,13 @@ export default function StoryAnglesModal({
                     key={angle.id}
                     className={`flex flex-col justify-between rounded-lg border p-4 transition-colors duration-150 ${
                       isSelected
-                        ? 'border-[#1E42A8] bg-blue-50/40'
+                        ? 'border-[#5b34e0] bg-blue-50/40'
                         : 'border-slate-200 bg-white hover:border-slate-300'
                     }`}
                   >
                     <div>
                       <div className='flex flex-wrap items-center justify-between gap-2 text-[13px]'>
-                        <span className='font-semibold text-[#1E42A8]'>{angle.label}</span>
+                        <span className='font-semibold text-[#5b34e0]'>{angle.label}</span>
                         <span className='font-medium text-slate-600'>{angle.recommendedJournal}</span>
                       </div>
                       <h3 className='mt-1.5 text-[15px] font-semibold leading-snug text-slate-900'>
@@ -228,7 +228,7 @@ export default function StoryAnglesModal({
                           setSelectedId(angle.id);
                           onRewriteFullPaper(angle, customFocus.trim());
                         }}
-                        className='min-h-[44px] flex-1 rounded-md bg-[#1E42A8] px-3.5 py-2 text-[13px] font-semibold text-white transition-colors duration-150 hover:bg-[#173486] disabled:opacity-50'
+                        className='min-h-[44px] flex-1 rounded-md bg-[#5b34e0] px-3.5 py-2 text-[13px] font-semibold text-white transition-colors duration-150 hover:bg-[#173486] disabled:opacity-50'
                       >
                         Rewrite Full Paper Around This Story
                       </button>
@@ -266,7 +266,7 @@ export default function StoryAnglesModal({
                   customFocus.trim()
                 )
               }
-              className='min-h-[44px] rounded-md border border-[#1E42A8] bg-white px-3.5 py-2 text-[13px] font-semibold text-[#1E42A8] transition-colors duration-150 hover:bg-blue-50 disabled:opacity-50'
+              className='min-h-[44px] rounded-md border border-[#5b34e0] bg-white px-3.5 py-2 text-[13px] font-semibold text-[#5b34e0] transition-colors duration-150 hover:bg-blue-50 disabled:opacity-50'
             >
               Rewrite Using My Custom Focus Only
             </button>

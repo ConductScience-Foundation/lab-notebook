@@ -1,6 +1,6 @@
 /* ConductScience Lab Notebook ELN Core Styles (DESIGN.md 1.2.0 compliant).
- * Gallery Paper (#FFFFFF), Alabaster Rail (#FAFAFA), Hairline Mist (#ECEEF2),
- * Deep Slate Ink (#111827), ConductScience Indigo (#4F46E5), Verification Emerald (#15803D),
+ * Gallery Paper (#FFFFFF), Alabaster Rail (#f6f5fb), Hairline Mist (#eeedf5),
+ * Deep Slate Ink (#191247), ConductScience Indigo (#5b34e0), Verification Emerald (#15803D),
  * Alert Crimson (#B91C1C). Zero accent-stripe borders, explicit property transitions only.
  */
 
@@ -9,7 +9,7 @@
   max-width: 980px;
   margin: 0 auto;
   padding: 28px 28px 56px;
-  color: #111827;
+  color: #191247;
 }
 
 .panelHeader {
@@ -18,7 +18,7 @@
   justify-content: space-between;
   gap: 16px;
   padding-bottom: 18px;
-  border-bottom: 1px solid #ECEEF2;
+  border-bottom: 1px solid #eeedf5;
   margin-bottom: 20px;
 }
 
@@ -27,7 +27,7 @@
   font-size: 1.5rem;
   font-weight: 700;
   letter-spacing: -0.025em;
-  color: #111827;
+  color: #191247;
   line-height: 1.2;
 }
 
@@ -35,7 +35,7 @@
   margin: 0;
   font-size: 0.9375rem;
   line-height: 1.55;
-  color: #374151;
+  color: #484563;
   max-width: 65ch;
 }
 
@@ -44,8 +44,8 @@
   align-items: center;
   gap: 2px;
   padding: 3px;
-  background: #FAFAFA;
-  border: 1px solid #ECEEF2;
+  background: #f6f5fb;
+  border: 1px solid #eeedf5;
   border-radius: 10px;
   margin-bottom: 18px;
   flex-wrap: wrap;
@@ -55,7 +55,7 @@
   appearance: none;
   border: none;
   background: transparent;
-  color: #374151;
+  color: #484563;
   font-size: 0.875rem;
   font-weight: 500;
   padding: 8px 14px;
@@ -68,15 +68,15 @@
 
 .segmentedTab:hover {
   background: #F0F2F5;
-  color: #111827;
+  color: #191247;
 }
 
 .segmentedTabActive {
   composes: segmentedTab;
   background: #FFFFFF;
-  color: #111827;
+  color: #191247;
   font-weight: 600;
-  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.08);
+  box-shadow: 0 1px 2px rgba(25, 18, 71, 0.08);
 }
 
 .toolbarRow {
@@ -92,27 +92,27 @@
   min-width: 0;
   height: 40px;
   padding: 0 12px;
-  border: 1px solid #D1D5DB;
+  border: 1px solid #c9c7dc;
   border-radius: 8px;
   background: #FFFFFF;
-  color: #111827;
+  color: #191247;
   font-size: 0.875rem;
   transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .searchInput:focus {
-  outline: 2px solid #4F46E5;
+  outline: 2px solid #5b34e0;
   outline-offset: 1px;
-  border-color: #4F46E5;
+  border-color: #5b34e0;
 }
 
 .selectInput {
   height: 40px;
   padding: 0 10px;
-  border: 1px solid #D1D5DB;
+  border: 1px solid #c9c7dc;
   border-radius: 8px;
   background: #FFFFFF;
-  color: #111827;
+  color: #191247;
   font-size: 0.875rem;
 }
 
@@ -125,7 +125,7 @@
   padding: 8px 14px;
   border: none;
   border-radius: 9px;
-  background: #4F46E5;
+  background: #5b34e0;
   color: #FFFFFF;
   font-size: 0.875rem;
   font-weight: 600;
@@ -136,7 +136,7 @@
 }
 
 .primaryBtn:hover {
-  background: #4338CA;
+  background: #4825bd;
 }
 
 .primaryBtn:disabled {
@@ -148,7 +148,7 @@
 .secondaryBtn:focus-visible,
 .ghostBtn:focus-visible,
 .segmentedTab:focus-visible {
-  outline: 2px solid #4F46E5;
+  outline: 2px solid #5b34e0;
   outline-offset: 2px;
 }
 
@@ -159,10 +159,10 @@
   gap: 6px;
   min-height: 36px;
   padding: 6px 12px;
-  border: 1px solid #D1D5DB;
+  border: 1px solid #c9c7dc;
   border-radius: 8px;
   background: #FFFFFF;
-  color: #374151;
+  color: #484563;
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
@@ -173,8 +173,8 @@
 
 .secondaryBtn:hover {
   background: #F0F2F5;
-  border-color: #9CA3AF;
-  color: #111827;
+  border-color: #827fa0;
+  color: #191247;
 }
 
 .ghostBtn {
@@ -187,7 +187,7 @@
   border: none;
   border-radius: 7px;
   background: transparent;
-  color: #374151;
+  color: #484563;
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
@@ -198,7 +198,7 @@
 
 .ghostBtn:hover {
   background: #F0F2F5;
-  color: #111827;
+  color: #191247;
 }
 
 .dangerGhostBtn {
@@ -216,7 +216,7 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1px solid #ECEEF2;
+  border-top: 1px solid #eeedf5;
 }
 
 .editorialRow {
@@ -225,12 +225,12 @@
   justify-content: space-between;
   gap: 16px;
   padding: 14px 4px;
-  border-bottom: 1px solid #ECEEF2;
+  border-bottom: 1px solid #eeedf5;
   transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .editorialRow:hover {
-  background: #FAFAFA;
+  background: #f6f5fb;
 }
 
 .rowMain {
@@ -248,13 +248,13 @@
 .rowTitle {
   font-size: 0.9375rem;
   font-weight: 600;
-  color: #111827;
+  color: #191247;
   margin: 0;
 }
 
 .rowMeta {
   font-size: 0.875rem;
-  color: #6B7280;
+  color: #56546f;
   font-variant-numeric: tabular-nums;
 }
 
@@ -262,7 +262,7 @@
   margin: 4px 0 0;
   font-size: 0.875rem;
   line-height: 1.5;
-  color: #374151;
+  color: #484563;
   max-width: 65ch;
 }
 
@@ -278,8 +278,8 @@
   margin: 0 0 14px;
   padding: 10px 12px;
   border-radius: 8px;
-  background: #EEF2FF;
-  color: #1E3A8A;
+  background: #f1effb;
+  color: #4825bd;
   font-size: 0.875rem;
   line-height: 1.45;
 }
@@ -287,9 +287,9 @@
 .emptyState {
   padding: 28px 16px;
   text-align: center;
-  border-top: 1px solid #ECEEF2;
-  border-bottom: 1px solid #ECEEF2;
-  color: #6B7280;
+  border-top: 1px solid #eeedf5;
+  border-bottom: 1px solid #eeedf5;
+  color: #56546f;
   font-size: 0.9375rem;
 }
 
@@ -298,13 +298,13 @@
   font-size: 1.125rem;
   font-weight: 600;
   letter-spacing: -0.02em;
-  color: #111827;
+  color: #191247;
 }
 
 /* Inline Benchling-style Structured Table inside Notebook sections */
 .structuredBlock {
   margin: 16px 0 20px;
-  border: 1px solid #ECEEF2;
+  border: 1px solid #eeedf5;
   border-radius: 10px;
   background: #FFFFFF;
   overflow: hidden;
@@ -316,8 +316,8 @@
   align-items: stretch;
   gap: 8px;
   padding: 10px 14px;
-  background: #FAFAFA;
-  border-bottom: 1px solid #ECEEF2;
+  background: #f6f5fb;
+  border-bottom: 1px solid #eeedf5;
 }
 
 .structuredTitleGroup {
@@ -331,7 +331,7 @@
 .structuredTitleInput {
   border: 1px solid transparent;
   background: transparent;
-  color: #111827;
+  color: #191247;
   font-size: 0.9375rem;
   font-weight: 600;
   padding: 3px 6px;
@@ -341,18 +341,18 @@
 }
 
 .structuredTitleInput:hover {
-  border-color: #D1D5DB;
+  border-color: #c9c7dc;
   background: #FFFFFF;
 }
 
 .structuredTitleInput:focus {
-  outline: 2px solid #4F46E5;
+  outline: 2px solid #5b34e0;
   background: #FFFFFF;
 }
 
 .structuredMetaText {
   font-size: 0.875rem;
-  color: #6B7280;
+  color: #56546f;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -360,7 +360,7 @@
 .statusCellDraft {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #4F46E5;
+  color: #5b34e0;
   white-space: nowrap;
 }
 
@@ -391,20 +391,20 @@
   gap: 10px;
   padding: 7px 14px;
   background: #FFFFFF;
-  border-bottom: 1px solid #ECEEF2;
+  border-bottom: 1px solid #eeedf5;
   font-size: 0.875rem;
-  color: #374151;
+  color: #484563;
   font-variant-numeric: tabular-nums;
   flex-wrap: wrap;
 }
 
 .formulaPrefix {
   font-weight: 600;
-  color: #6B7280;
+  color: #56546f;
 }
 
 .formulaSummaryItem {
-  color: #374151;
+  color: #484563;
 }
 
 .tableScroll {
@@ -422,10 +422,10 @@
 .gridTable th {
   text-align: left;
   padding: 8px 10px;
-  background: #FAFAFA;
-  border-bottom: 1px solid #ECEEF2;
-  border-right: 1px solid #ECEEF2;
-  color: #374151;
+  background: #f6f5fb;
+  border-bottom: 1px solid #eeedf5;
+  border-right: 1px solid #eeedf5;
+  color: #484563;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -436,14 +436,14 @@
 
 .colUnitHint {
   font-weight: 400;
-  color: #6B7280;
+  color: #56546f;
   margin-left: 4px;
 }
 
 .gridTable td {
   padding: 0;
-  border-bottom: 1px solid #ECEEF2;
-  border-right: 1px solid #ECEEF2;
+  border-bottom: 1px solid #eeedf5;
+  border-right: 1px solid #eeedf5;
   vertical-align: middle;
 }
 
@@ -454,8 +454,8 @@
 .rowIndexCell {
   width: 36px;
   text-align: center;
-  color: #6B7280;
-  background: #FAFAFA;
+  color: #56546f;
+  background: #f6f5fb;
   padding: 6px 8px;
 }
 
@@ -464,14 +464,14 @@
   min-width: 96px;
   border: none;
   background: transparent;
-  color: #111827;
+  color: #191247;
   font-size: 0.875rem;
   padding: 8px 10px;
   font-variant-numeric: tabular-nums;
 }
 
 .cellField:focus {
-  outline: 2px solid #4F46E5;
+  outline: 2px solid #5b34e0;
   outline-offset: -2px;
   background: #FFFFFF;
 }
@@ -484,8 +484,8 @@
 
 .cellFormulaReadout {
   padding: 8px 10px;
-  color: #374151;
-  background: #FAFAFA;
+  color: #484563;
+  background: #f6f5fb;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -497,14 +497,14 @@
   gap: 10px;
   flex-wrap: wrap;
   padding: 8px 14px;
-  background: #FAFAFA;
+  background: #f6f5fb;
 }
 
 /* Modal dialog for 3-Step Data Entry Agent and @-Mention Picker */
 .modalBackdrop {
   position: fixed;
   inset: 0;
-  background: rgba(17, 24, 39, 0.42);
+  background: rgba(25, 18, 71, 0.42);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -518,9 +518,9 @@
   max-height: 88vh;
   overflow-y: auto;
   background: #FFFFFF;
-  border: 1px solid #ECEEF2;
+  border: 1px solid #eeedf5;
   border-radius: 12px;
-  box-shadow: 0 20px 44px rgba(17, 24, 39, 0.16);
+  box-shadow: 0 20px 44px rgba(25, 18, 71, 0.16);
   padding: 20px 22px;
 }
 
@@ -530,7 +530,7 @@
   justify-content: space-between;
   gap: 12px;
   padding-bottom: 12px;
-  border-bottom: 1px solid #ECEEF2;
+  border-bottom: 1px solid #eeedf5;
   margin-bottom: 16px;
 }
 
@@ -538,7 +538,7 @@
   margin: 0;
   font-size: 1.125rem;
   font-weight: 600;
-  color: #111827;
+  color: #191247;
 }
 
 .stepTrack {
@@ -548,11 +548,11 @@
   flex-wrap: wrap;
   margin-bottom: 16px;
   font-size: 0.875rem;
-  color: #6B7280;
+  color: #56546f;
 }
 
 .stepItemActive {
-  color: #4F46E5;
+  color: #5b34e0;
   font-weight: 600;
 }
 
@@ -565,17 +565,17 @@
   width: 100%;
   min-height: 120px;
   padding: 10px 12px;
-  border: 1px solid #D1D5DB;
+  border: 1px solid #c9c7dc;
   border-radius: 8px;
   font-size: 0.875rem;
   line-height: 1.5;
-  color: #111827;
+  color: #191247;
   background: #FFFFFF;
   resize: vertical;
 }
 
 .textareaInput:focus {
-  outline: 2px solid #4F46E5;
+  outline: 2px solid #5b34e0;
   outline-offset: 1px;
 }
 
@@ -586,7 +586,7 @@
   gap: 10px;
   margin-top: 18px;
   padding-top: 14px;
-  border-top: 1px solid #ECEEF2;
+  border-top: 1px solid #eeedf5;
 }
 
 /* Relevant / Linked Items strip under manuscript header */
@@ -597,15 +597,15 @@
   flex-wrap: wrap;
   padding: 10px 0;
   margin-bottom: 14px;
-  border-top: 1px solid #ECEEF2;
-  border-bottom: 1px solid #ECEEF2;
+  border-top: 1px solid #eeedf5;
+  border-bottom: 1px solid #eeedf5;
   font-size: 0.875rem;
-  color: #374151;
+  color: #484563;
 }
 
 .linkedLabel {
   font-weight: 600;
-  color: #111827;
+  color: #191247;
 }
 
 .linkedItemBtn {
@@ -614,17 +614,17 @@
   gap: 6px;
   min-height: 32px;
   padding: 4px 10px;
-  border: 1px solid #ECEEF2;
+  border: 1px solid #eeedf5;
   border-radius: 7px;
-  background: #FAFAFA;
-  color: #374151;
+  background: #f6f5fb;
+  color: #484563;
   font-size: 0.875rem;
   cursor: pointer;
   transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .linkedItemBtn:hover {
-  background: #EEF2FF;
+  background: #f1effb;
   border-color: #C7D2FE;
   color: #312E81;
 }
@@ -638,16 +638,16 @@
   flex-wrap: wrap;
   padding: 18px 20px;
   margin-bottom: 20px;
-  border: 1px dashed #9CA3AF;
+  border: 1px dashed #827fa0;
   border-radius: 10px;
-  background: #FAFAFA;
+  background: #f6f5fb;
   transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dropZoneActive {
   composes: dropZone;
-  border-color: #4F46E5;
-  background: #EEF2FF;
+  border-color: #5b34e0;
+  background: #f1effb;
 }
 
 .readinessSummaryBar {

@@ -813,7 +813,7 @@ export function FigureStudio({
       {studioWorkspace === 'charts' && (
         <>
       {/* AI Prompt-to-Figure & Universal Raw CSV/Excel Intake Bar */}
-      <div className='mb-4 space-y-2.5 rounded-xl border border-[#ECEEF2] bg-[#FAFAFA] p-3.5'>
+      <div className='mb-4 space-y-2.5 rounded-xl border border-[#eeedf5] bg-[#f6f5fb] p-3.5'>
         <form onSubmit={handleBuildFigureWithAi} className='flex flex-col gap-2 sm:flex-row'>
           <input
             type='text'
@@ -821,12 +821,12 @@ export function FigureStudio({
             onChange={(e) => setAiPrompt(e.target.value)}
             placeholder='Describe what to plot from your manuscript or data (e.g. "Compare AUROC across learner groups as a Raincloud plot")...'
             aria-label='Describe figure to build from manuscript or data'
-            className='min-h-[44px] flex-1 rounded-lg border border-[#D1D5DB] bg-white px-3.5 py-2 text-sm text-[#111827] placeholder:text-[#6B7280] focus:border-[#4F46E5] focus:outline-none'
+            className='min-h-[44px] flex-1 rounded-lg border border-[#c9c7dc] bg-white px-3.5 py-2 text-sm text-[#191247] placeholder:text-[#56546f] focus:border-[#5b34e0] focus:outline-none'
           />
           <button
             type='submit'
             disabled={aiBuilding || !aiPrompt.trim()}
-            className='inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-[#4F46E5] px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#4338CA] disabled:opacity-50'
+            className='inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-[#5b34e0] px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#4825bd] disabled:opacity-50'
           >
             {aiBuilding ? 'Building chart...' : 'Build with AI'}
           </button>
@@ -849,21 +849,21 @@ export function FigureStudio({
             <button
               type='button'
               onClick={() => fileInputRef.current?.click()}
-              className='inline-flex min-h-[44px] items-center rounded-lg border border-[#D1D5DB] bg-white px-3 py-1.5 font-medium text-[#111827] transition-colors duration-150 hover:bg-[#F0F2F5] sm:min-h-[38px]'
+              className='inline-flex min-h-[44px] items-center rounded-lg border border-[#c9c7dc] bg-white px-3 py-1.5 font-medium text-[#191247] transition-colors duration-150 hover:bg-[#F0F2F5] sm:min-h-[38px]'
             >
               Upload raw CSV / Excel
             </button>
             <button
               type='button'
               onClick={() => setShowCsvImport((v) => !v)}
-              className='inline-flex min-h-[44px] items-center rounded-lg border border-[#D1D5DB] bg-white px-3 py-1.5 font-medium text-[#374151] transition-colors duration-150 hover:bg-[#F0F2F5] sm:min-h-[38px]'
+              className='inline-flex min-h-[44px] items-center rounded-lg border border-[#c9c7dc] bg-white px-3 py-1.5 font-medium text-[#484563] transition-colors duration-150 hover:bg-[#F0F2F5] sm:min-h-[38px]'
             >
               {showCsvImport ? 'Close CSV paste' : 'Paste CSV / TSV'}
             </button>
             <button
               type='button'
               onClick={handleSyncFromManuscript}
-              className='inline-flex min-h-[44px] items-center rounded-lg border border-[#D1D5DB] bg-white px-3 py-1.5 font-medium text-[#374151] transition-colors duration-150 hover:bg-[#F0F2F5] sm:min-h-[38px]'
+              className='inline-flex min-h-[44px] items-center rounded-lg border border-[#c9c7dc] bg-white px-3 py-1.5 font-medium text-[#484563] transition-colors duration-150 hover:bg-[#F0F2F5] sm:min-h-[38px]'
             >
               Sync from Manuscript &amp; Tables
             </button>
@@ -902,7 +902,7 @@ export function FigureStudio({
         <div
           role='region'
           aria-label='Raw dataset column mapper'
-          className='mb-4 space-y-2.5 rounded-xl border border-[#4F46E5]/30 bg-[#EEF2FF]/60 p-3.5 text-[13px] text-[#111827]'
+          className='mb-4 space-y-2.5 rounded-xl border border-[#5b34e0]/30 bg-[#f1effb]/60 p-3.5 text-[13px] text-[#191247]'
         >
           <div className='flex flex-wrap items-center justify-between gap-2'>
             <div className='font-semibold'>
@@ -911,7 +911,7 @@ export function FigureStudio({
             <button
               type='button'
               onClick={() => setRawDataset(null)}
-              className='text-xs font-medium text-[#374151] hover:underline'
+              className='text-xs font-medium text-[#484563] hover:underline'
             >
               Keep compiled table &amp; close mapper
             </button>
@@ -919,7 +919,7 @@ export function FigureStudio({
 
           <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4'>
             <label className='flex flex-col gap-1'>
-              <span className='font-medium text-[#374151]'>
+              <span className='font-medium text-[#484563]'>
                 {draft.kind === 'sankey'
                   ? 'Source stage column'
                   : draft.kind === 'manhattan'
@@ -930,7 +930,7 @@ export function FigureStudio({
                 value={rawDataset.groupCol}
                 onChange={(e) => updateColumnMapping({ groupCol: Number(e.target.value) })}
                 aria-label='Dataset group or label column'
-                className='min-h-[40px] rounded-md border border-[#D1D5DB] bg-white px-2.5 py-1.5 text-[13px] text-[#111827]'
+                className='min-h-[40px] rounded-md border border-[#c9c7dc] bg-white px-2.5 py-1.5 text-[13px] text-[#191247]'
               >
                 {rawDataset.inspection.columns.map((c) => (
                   <option key={c.index} value={c.index}>
@@ -945,7 +945,7 @@ export function FigureStudio({
               draft.kind === 'manhattan' ||
               draft.kind === 'simplex3d') && (
               <label className='flex flex-col gap-1'>
-                <span className='font-medium text-[#374151]'>
+                <span className='font-medium text-[#484563]'>
                   {draft.kind === 'km'
                     ? 'Follow-up Time column'
                     : draft.kind === 'manhattan'
@@ -958,7 +958,7 @@ export function FigureStudio({
                   value={rawDataset.xCol}
                   onChange={(e) => updateColumnMapping({ xCol: Number(e.target.value) })}
                   aria-label='Dataset X or Time column'
-                  className='min-h-[40px] rounded-md border border-[#D1D5DB] bg-white px-2.5 py-1.5 text-[13px] text-[#111827]'
+                  className='min-h-[40px] rounded-md border border-[#c9c7dc] bg-white px-2.5 py-1.5 text-[13px] text-[#191247]'
                 >
                   {rawDataset.inspection.columns.map((c) => (
                     <option key={c.index} value={c.index}>
@@ -971,7 +971,7 @@ export function FigureStudio({
 
             {draft.kind !== 'km' && (
               <label className='flex flex-col gap-1'>
-                <span className='font-medium text-[#374151]'>
+                <span className='font-medium text-[#484563]'>
                   {draft.kind === 'sankey'
                     ? 'Target stage column'
                     : draft.kind === 'roc' || draft.kind === 'dca'
@@ -986,7 +986,7 @@ export function FigureStudio({
                   value={rawDataset.yCol}
                   onChange={(e) => updateColumnMapping({ yCol: Number(e.target.value) })}
                   aria-label='Dataset Outcome Y column'
-                  className='min-h-[40px] rounded-md border border-[#D1D5DB] bg-white px-2.5 py-1.5 text-[13px] text-[#111827]'
+                  className='min-h-[40px] rounded-md border border-[#c9c7dc] bg-white px-2.5 py-1.5 text-[13px] text-[#191247]'
                 >
                   {rawDataset.inspection.columns.map((c) => (
                     <option key={c.index} value={c.index}>
@@ -999,14 +999,14 @@ export function FigureStudio({
 
             {(draft.kind === 'km' || draft.kind === 'roc' || draft.kind === 'dca') && (
               <label className='flex flex-col gap-1'>
-                <span className='font-medium text-[#374151]'>
+                <span className='font-medium text-[#484563]'>
                   Binary Event / Truth (0/1)
                 </span>
                 <select
                   value={rawDataset.eventCol}
                   onChange={(e) => updateColumnMapping({ eventCol: Number(e.target.value) })}
                   aria-label='Dataset binary event column'
-                  className='min-h-[40px] rounded-md border border-[#D1D5DB] bg-white px-2.5 py-1.5 text-[13px] text-[#111827]'
+                  className='min-h-[40px] rounded-md border border-[#c9c7dc] bg-white px-2.5 py-1.5 text-[13px] text-[#191247]'
                 >
                   <option value={-1}>All events = 1 (uncensored)</option>
                   {rawDataset.inspection.columns.map((c) => (
@@ -1020,12 +1020,12 @@ export function FigureStudio({
 
             {draft.kind === 'simplex3d' && (
               <label className='flex flex-col gap-1'>
-                <span className='font-medium text-[#374151]'>Simplex p3 column</span>
+                <span className='font-medium text-[#484563]'>Simplex p3 column</span>
                 <select
                   value={rawDataset.zCol}
                   onChange={(e) => updateColumnMapping({ zCol: Number(e.target.value) })}
                   aria-label='Dataset Simplex p3 column'
-                  className='min-h-[40px] rounded-md border border-[#D1D5DB] bg-white px-2.5 py-1.5 text-[13px] text-[#111827]'
+                  className='min-h-[40px] rounded-md border border-[#c9c7dc] bg-white px-2.5 py-1.5 text-[13px] text-[#191247]'
                 >
                   {rawDataset.inspection.columns.map((c) => (
                     <option key={c.index} value={c.index}>
@@ -1040,8 +1040,8 @@ export function FigureStudio({
       )}
 
       {doc.figures.length > 0 && (
-        <div className='mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-[#ECEEF2] bg-[#FAFAFA] p-2.5' role='region' aria-label='Saved manuscript figures'>
-          <span className='text-[13px] font-medium text-[#6B7280]'>Manuscript figures:</span>
+        <div className='mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-[#eeedf5] bg-[#f6f5fb] p-2.5' role='region' aria-label='Saved manuscript figures'>
+          <span className='text-[13px] font-medium text-[#56546f]'>Manuscript figures:</span>
           {doc.figures.map((fig) => {
             const activeSaved = !showMultiPanel && draft.id === fig.id;
             const visualName =
@@ -1062,13 +1062,13 @@ export function FigureStudio({
                 }}
                 className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-2.5 py-1 text-left text-[13px] font-medium transition-colors duration-150 ${
                   activeSaved
-                    ? 'border-[#4F46E5] bg-[#EEF2FF] text-[#111827]'
-                    : 'border-[#D1D5DB] bg-white text-[#374151] hover:bg-[#F0F2F5]'
+                    ? 'border-[#5b34e0] bg-[#f1effb] text-[#191247]'
+                    : 'border-[#c9c7dc] bg-white text-[#484563] hover:bg-[#F0F2F5]'
                 }`}
               >
                 <span
                   aria-hidden='true'
-                  className='inline-flex h-[30px] w-[54px] shrink-0 items-center justify-center overflow-hidden rounded border border-[#ECEEF2] bg-white [&>svg]:h-full [&>svg]:w-full'
+                  className='inline-flex h-[30px] w-[54px] shrink-0 items-center justify-center overflow-hidden rounded border border-[#eeedf5] bg-white [&>svg]:h-full [&>svg]:w-full'
                   dangerouslySetInnerHTML={{ __html: miniSvg }}
                 />
                 <span>
@@ -1219,7 +1219,7 @@ export function FigureStudio({
               <div
                 role='tablist'
                 aria-label='Figure preview zoom'
-                className='inline-flex items-center rounded-md border border-[#D1D5DB] bg-[#FAFAFA] p-0.5 text-[13px]'
+                className='inline-flex items-center rounded-md border border-[#c9c7dc] bg-[#f6f5fb] p-0.5 text-[13px]'
               >
                 {([75, 100, 125] as const).map((z) => (
                   <button
@@ -1229,7 +1229,7 @@ export function FigureStudio({
                     aria-selected={zoomPct === z}
                     onClick={() => setZoomPct(z)}
                     className={`min-h-[44px] rounded px-2 py-0.5 font-medium tabular-nums transition-colors duration-150 sm:min-h-[30px] ${
-                      zoomPct === z ? 'bg-white text-[#111827] shadow-sm' : 'text-[#6B7280]'
+                      zoomPct === z ? 'bg-white text-[#191247] shadow-sm' : 'text-[#56546f]'
                     }`}
                   >
                     {z}%
@@ -1251,10 +1251,10 @@ export function FigureStudio({
             <div
               role='region'
               aria-label='Colors, font, and label spacing'
-              className='mt-2.5 flex flex-wrap items-center gap-3 rounded-xl border border-[#ECEEF2] bg-[#FAFAFA] px-3.5 py-2.5 text-[13px] text-[#111827]'
+              className='mt-2.5 flex flex-wrap items-center gap-3 rounded-xl border border-[#eeedf5] bg-[#f6f5fb] px-3.5 py-2.5 text-[13px] text-[#191247]'
             >
               <label className='inline-flex items-center gap-2'>
-                <span className='font-medium text-[#374151]'>Palette</span>
+                <span className='font-medium text-[#484563]'>Palette</span>
                 <select
                   value={draft.paletteId || 'journal-default'}
                   onChange={(e) =>
@@ -1267,7 +1267,7 @@ export function FigureStudio({
                     }))
                   }
                   aria-label='Color palette'
-                  className='min-h-[44px] rounded-md border border-[#D1D5DB] bg-white px-2.5 py-1 text-[13px] text-[#111827] sm:min-h-[34px]'
+                  className='min-h-[44px] rounded-md border border-[#c9c7dc] bg-white px-2.5 py-1 text-[13px] text-[#191247] sm:min-h-[34px]'
                 >
                   {FIGURE_PALETTE_LIST.map((pal) => (
                     <option key={pal.id} value={pal.id}>
@@ -1278,7 +1278,7 @@ export function FigureStudio({
               </label>
 
               <label className='inline-flex items-center gap-1.5'>
-                <span className='text-[#374151]'>Primary</span>
+                <span className='text-[#484563]'>Primary</span>
                 <input
                   type='color'
                   value={visualTheme.accent}
@@ -1290,12 +1290,12 @@ export function FigureStudio({
                       updatedAt: new Date().toISOString(),
                     }))
                   }
-                  className='h-8 w-8 cursor-pointer rounded border border-[#D1D5DB] bg-white p-0.5'
+                  className='h-8 w-8 cursor-pointer rounded border border-[#c9c7dc] bg-white p-0.5'
                 />
               </label>
 
               <label className='inline-flex items-center gap-1.5'>
-                <span className='text-[#374151]'>Secondary</span>
+                <span className='text-[#484563]'>Secondary</span>
                 <input
                   type='color'
                   value={visualTheme.secondary}
@@ -1307,12 +1307,12 @@ export function FigureStudio({
                       updatedAt: new Date().toISOString(),
                     }))
                   }
-                  className='h-8 w-8 cursor-pointer rounded border border-[#D1D5DB] bg-white p-0.5'
+                  className='h-8 w-8 cursor-pointer rounded border border-[#c9c7dc] bg-white p-0.5'
                 />
               </label>
 
               <label className='inline-flex items-center gap-2'>
-                <span className='font-medium text-[#374151]'>Font</span>
+                <span className='font-medium text-[#484563]'>Font</span>
                 <select
                   value={draft.fontFamilyId || 'journal-default'}
                   onChange={(e) =>
@@ -1323,7 +1323,7 @@ export function FigureStudio({
                     }))
                   }
                   aria-label='Figure font family'
-                  className='min-h-[44px] rounded-md border border-[#D1D5DB] bg-white px-2.5 py-1 text-[13px] text-[#111827] sm:min-h-[34px]'
+                  className='min-h-[44px] rounded-md border border-[#c9c7dc] bg-white px-2.5 py-1 text-[13px] text-[#191247] sm:min-h-[34px]'
                 >
                   {FIGURE_FONT_LIST.map((f) => (
                     <option key={f.id} value={f.id}>
@@ -1336,7 +1336,7 @@ export function FigureStudio({
               <div
                 role='radiogroup'
                 aria-label='Figure text size'
-                className='inline-flex items-center rounded-md border border-[#D1D5DB] bg-white p-0.5 text-[13px]'
+                className='inline-flex items-center rounded-md border border-[#c9c7dc] bg-white p-0.5 text-[13px]'
               >
                 {(
                   [
@@ -1361,7 +1361,7 @@ export function FigureStudio({
                         }))
                       }
                       className={`min-h-[44px] rounded px-2 py-0.5 font-medium tabular-nums transition-colors duration-150 sm:min-h-[30px] ${
-                        activeScale ? 'bg-[#EEF2FF] text-[#4F46E5]' : 'text-[#6B7280]'
+                        activeScale ? 'bg-[#f1effb] text-[#5b34e0]' : 'text-[#56546f]'
                       }`}
                     >
                       {opt.label}
@@ -1371,7 +1371,7 @@ export function FigureStudio({
               </div>
 
               <label className='inline-flex items-center gap-2'>
-                <span className='font-medium text-[#374151]'>Labels</span>
+                <span className='font-medium text-[#484563]'>Labels</span>
                 <select
                   value={draft.labelMode || 'repel'}
                   onChange={(e) =>
@@ -1382,7 +1382,7 @@ export function FigureStudio({
                     }))
                   }
                   aria-label='Point label overlap mode'
-                  className='min-h-[44px] rounded-md border border-[#D1D5DB] bg-white px-2.5 py-1 text-[13px] text-[#111827] sm:min-h-[34px]'
+                  className='min-h-[44px] rounded-md border border-[#c9c7dc] bg-white px-2.5 py-1 text-[13px] text-[#191247] sm:min-h-[34px]'
                 >
                   <option value='repel'>Smart repel + callouts (no overlap)</option>
                   <option value='legend'>Side legend (numbered)</option>
@@ -1394,7 +1394,7 @@ export function FigureStudio({
               <div
                 role='radiogroup'
                 aria-label='Label spacing'
-                className='inline-flex items-center rounded-md border border-[#D1D5DB] bg-white p-0.5 text-[13px]'
+                className='inline-flex items-center rounded-md border border-[#c9c7dc] bg-white p-0.5 text-[13px]'
               >
                 {(
                   [
@@ -1418,7 +1418,7 @@ export function FigureStudio({
                         }))
                       }
                       className={`min-h-[44px] rounded px-2 py-0.5 font-medium transition-colors duration-150 sm:min-h-[30px] ${
-                        activeSp ? 'bg-[#EEF2FF] text-[#4F46E5]' : 'text-[#6B7280]'
+                        activeSp ? 'bg-[#f1effb] text-[#5b34e0]' : 'text-[#56546f]'
                       }`}
                     >
                       {sp.label}
@@ -1443,7 +1443,7 @@ export function FigureStudio({
                       updatedAt: new Date().toISOString(),
                     }))
                   }
-                  className='min-h-[44px] rounded px-2 py-1 font-medium text-[#4F46E5] transition-colors duration-150 hover:bg-[#EEF2FF] sm:min-h-[30px]'
+                  className='min-h-[44px] rounded px-2 py-1 font-medium text-[#5b34e0] transition-colors duration-150 hover:bg-[#f1effb] sm:min-h-[30px]'
                 >
                   Reset colors
                 </button>
@@ -1454,7 +1454,7 @@ export function FigureStudio({
           {dataOrigin === 'template' && (
             <div
               role='status'
-              className='mb-3 rounded-lg border border-[#D1D5DB] bg-[#FAFAFA] px-3.5 py-2.5 text-[13px] text-[#374151]'
+              className='mb-3 rounded-lg border border-[#c9c7dc] bg-[#f6f5fb] px-3.5 py-2.5 text-[13px] text-[#484563]'
             >
               {originDetail}
             </div>
@@ -1654,7 +1654,7 @@ export function FigureStudio({
           )}
 
           {draft.kind === 'simplex3d' && (
-            <div className='mb-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#ECEEF2] bg-[#FAFAFA] px-3.5 py-2 text-[13px] text-[#111827]'>
+            <div className='mb-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#eeedf5] bg-[#f6f5fb] px-3.5 py-2 text-[13px] text-[#191247]'>
               <div className='flex flex-wrap items-center gap-4'>
                 <span className='font-semibold'>
                   3D Camera (drag directly on figure to orbit):
@@ -1690,7 +1690,7 @@ export function FigureStudio({
                   onClick={() =>
                     setDraft((prev) => ({ ...prev, cameraAzimuthDeg: 36, cameraElevationDeg: 28 }))
                   }
-                  className='rounded border border-[#D1D5DB] bg-white px-2.5 py-1 font-medium text-[#374151] hover:bg-[#F0F2F5]'
+                  className='rounded border border-[#c9c7dc] bg-white px-2.5 py-1 font-medium text-[#484563] hover:bg-[#F0F2F5]'
                 >
                   Isometric
                 </button>
@@ -1699,14 +1699,14 @@ export function FigureStudio({
                   onClick={() =>
                     setDraft((prev) => ({ ...prev, cameraAzimuthDeg: 0, cameraElevationDeg: 74 }))
                   }
-                  className='rounded border border-[#D1D5DB] bg-white px-2.5 py-1 font-medium text-[#374151] hover:bg-[#F0F2F5]'
+                  className='rounded border border-[#c9c7dc] bg-white px-2.5 py-1 font-medium text-[#484563] hover:bg-[#F0F2F5]'
                 >
                   Top ternary
                 </button>
                 <button
                   type='button'
                   onClick={normalizeSimplexRows}
-                  className='rounded border border-[#4F46E5]/40 bg-[#EEF2FF] px-2.5 py-1 font-semibold text-[#4F46E5]'
+                  className='rounded border border-[#5b34e0]/40 bg-[#f1effb] px-2.5 py-1 font-semibold text-[#5b34e0]'
                 >
                   Normalize p1+p2+p3 = 1
                 </button>
@@ -1744,10 +1744,10 @@ export function FigureStudio({
 
             {/* Interactive Data Point Inspector Bar */}
             {draft.kind !== 'prisma' && draft.rows.length > 0 && (
-              <div className='border-t border-[#ECEEF2] bg-[#FAFAFA] px-4 py-2.5 text-[13px]'>
+              <div className='border-t border-[#eeedf5] bg-[#f6f5fb] px-4 py-2.5 text-[13px]'>
                 <div className='flex flex-wrap items-center justify-between gap-2'>
                   <div className='flex flex-wrap items-center gap-1.5'>
-                    <span className='font-medium text-[#374151]'>Inspect datum:</span>
+                    <span className='font-medium text-[#484563]'>Inspect datum:</span>
                     {draft.rows.slice(0, 10).map((r) => {
                       const active = inspectedRow?.id === r.id;
                       return (
@@ -1761,8 +1761,8 @@ export function FigureStudio({
                           }}
                           className={`min-h-[44px] rounded-md border px-2 py-0.5 text-xs font-medium transition-colors duration-150 sm:min-h-[28px] ${
                             active
-                              ? 'border-[#4F46E5] bg-[#EEF2FF] text-[#4F46E5]'
-                              : 'border-[#D1D5DB] bg-white text-[#374151] hover:bg-[#F0F2F5]'
+                              ? 'border-[#5b34e0] bg-[#f1effb] text-[#5b34e0]'
+                              : 'border-[#c9c7dc] bg-white text-[#484563] hover:bg-[#F0F2F5]'
                           }`}
                         >
                           {r.label.slice(0, 24)}
@@ -1771,7 +1771,7 @@ export function FigureStudio({
                     })}
                   </div>
                   {inspectedRow && (
-                    <span className='tabular-nums font-medium text-[#111827]'>
+                    <span className='tabular-nums font-medium text-[#191247]'>
                       {inspectedRow.label}:{' '}
                       {draft.kind === 'simplex3d'
                         ? `p1=${inspectedRow.x ?? 0}, p2=${inspectedRow.value}, p3=${inspectedRow.value2 ?? 0}`
@@ -2362,7 +2362,7 @@ export function FigureStudio({
                                 value={visualTheme.rowColor(row, rowIdx)}
                                 aria-label={`Color for ${row.label}`}
                                 onChange={(e) => updateRow(row.id, { color: e.target.value })}
-                                className='h-7 w-7 cursor-pointer rounded border border-[#D1D5DB] bg-white p-0.5'
+                                className='h-7 w-7 cursor-pointer rounded border border-[#c9c7dc] bg-white p-0.5'
                               />
                             </td>
                             <td className={styles.cellCenter}>

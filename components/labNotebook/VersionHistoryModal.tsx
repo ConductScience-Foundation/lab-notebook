@@ -462,7 +462,7 @@ export default function VersionHistoryModal({
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-3.5">
           <div className="flex items-center gap-2.5">
-            <GitBranch className="h-5 w-5 text-[#1E42A8]" />
+            <GitBranch className="h-5 w-5 text-[#5b34e0]" />
             <div>
               <h2 className="text-base font-semibold text-slate-900">
                 Manuscript Version History &amp; Diffs
@@ -502,7 +502,7 @@ export default function VersionHistoryModal({
               }}
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 transition-colors duration-150 hover:bg-slate-100"
             >
-              <Download className="h-3.5 w-3.5 text-[#1E42A8]" />
+              <Download className="h-3.5 w-3.5 text-[#5b34e0]" />
               <span>Export Provenance Log (.md)</span>
             </button>
             <button
@@ -532,11 +532,11 @@ export default function VersionHistoryModal({
             onChange={(e) => setCheckpointMsg(e.target.value)}
             placeholder="Describe this version checkpoint (e.g. Before JAMA Network Open restyle)..."
             aria-label="Checkpoint commit message"
-            className="min-h-[44px] flex-1 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1E42A8] focus:outline-none"
+            className="min-h-[44px] flex-1 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#5b34e0] focus:outline-none"
           />
           <button
             type="submit"
-            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-md bg-[#1E42A8] px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#163282]"
+            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-md bg-[#5b34e0] px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#163282]"
           >
             <Plus className="h-4 w-4" />
             <span>Commit current version</span>
@@ -626,7 +626,7 @@ export default function VersionHistoryModal({
               }}
               className="inline-flex min-h-[36px] items-center gap-1.5 rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 transition-colors duration-150 hover:bg-slate-100"
             >
-              <Download className="h-3.5 w-3.5 text-[#1E42A8]" />
+              <Download className="h-3.5 w-3.5 text-[#5b34e0]" />
               <span>Export seal chain (.jsonl)</span>
             </button>
           )}
@@ -649,7 +649,7 @@ export default function VersionHistoryModal({
                 }}
                 className={`flex min-h-[54px] w-full flex-col rounded-md border px-3 py-2 text-left transition-colors duration-150 ${
                   targetId === 'WORKING_TREE'
-                    ? 'border-[#1E42A8] bg-blue-50/80'
+                    ? 'border-[#5b34e0] bg-blue-50/80'
                     : 'border-slate-200 bg-white hover:border-slate-300'
                 }`}
               >
@@ -657,7 +657,7 @@ export default function VersionHistoryModal({
                   <span className="text-[13px] font-semibold text-slate-900">
                     Working draft (live)
                   </span>
-                  <span className="tabular-nums text-xs font-medium text-[#1E42A8]">
+                  <span className="tabular-nums text-xs font-medium text-[#5b34e0]">
                     {hasUncommittedChanges ? 'Uncommitted edits' : 'Clean'}
                   </span>
                 </div>
@@ -674,7 +674,7 @@ export default function VersionHistoryModal({
                     key={commit.id}
                     className={`rounded-md border p-2.5 transition-colors duration-150 ${
                       isSelected
-                        ? 'border-[#1E42A8] bg-blue-50/70'
+                        ? 'border-[#5b34e0] bg-blue-50/70'
                         : 'border-slate-200 bg-white hover:border-slate-300'
                     }`}
                   >
@@ -685,7 +685,7 @@ export default function VersionHistoryModal({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="inline-flex items-center gap-1 text-xs font-semibold tabular-nums text-slate-700">
-                          <GitCommit className="h-3.5 w-3.5 text-[#1E42A8]" />
+                          <GitCommit className="h-3.5 w-3.5 text-[#5b34e0]" />
                           <span>{commit.versionTag ? `${commit.versionTag} · ${commit.shortSha}` : commit.shortSha}</span>
                         </span>
                         <span className="tabular-nums text-xs text-slate-500">
@@ -696,7 +696,7 @@ export default function VersionHistoryModal({
                         {commit.message}
                       </div>
                       {(commit.engineLabel || commit.modelId) && (
-                        <div className="mt-1 truncate text-xs font-medium text-[#1E42A8]">
+                        <div className="mt-1 truncate text-xs font-medium text-[#5b34e0]">
                           {commit.engineLabel || commit.modelId}
                         </div>
                       )}
@@ -720,7 +720,7 @@ export default function VersionHistoryModal({
                       <button
                         type="button"
                         onClick={() => onRestoreVersion(commit)}
-                        className="inline-flex min-h-[34px] items-center gap-1 rounded px-2 py-1 text-xs font-semibold text-[#1E42A8] transition-colors duration-150 hover:bg-blue-100/70"
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded px-2 py-1 text-xs font-semibold text-[#5b34e0] transition-colors duration-150 hover:bg-blue-100/70"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
                         <span>Restore this version</span>
@@ -813,7 +813,7 @@ export default function VersionHistoryModal({
                     type="checkbox"
                     checked={onlyChanged}
                     onChange={(e) => setOnlyChanged(e.target.checked)}
-                    className="h-4 w-4 rounded border-slate-300 text-[#1E42A8]"
+                    className="h-4 w-4 rounded border-slate-300 text-[#5b34e0]"
                   />
                   <span>Changed sections only ({changedCount})</span>
                 </label>
@@ -900,7 +900,7 @@ export default function VersionHistoryModal({
                 <button
                   type="button"
                   onClick={() => baseSnapshot.commit && onRestoreVersion(baseSnapshot.commit)}
-                  className="inline-flex items-center gap-1 font-semibold text-[#1E42A8] hover:underline"
+                  className="inline-flex items-center gap-1 font-semibold text-[#5b34e0] hover:underline"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span>Revert entire paper to {baseSnapshot.shortSha}</span>
@@ -944,7 +944,7 @@ export default function VersionHistoryModal({
                           }
                           className="inline-flex min-h-[34px] items-center gap-1 rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-800 transition-colors duration-150 hover:bg-slate-100"
                         >
-                          <RotateCcw className="h-3.5 w-3.5 text-[#1E42A8]" />
+                          <RotateCcw className="h-3.5 w-3.5 text-[#5b34e0]" />
                           <span>Restore {sec.label} from {baseSnapshot.shortSha}</span>
                         </button>
                       )}

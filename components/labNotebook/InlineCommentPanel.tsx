@@ -104,7 +104,7 @@ export function InlineCommentComposer({
             onClick={() => setMode('note')}
             className={`inline-flex min-h-[32px] items-center gap-1.5 rounded px-2.5 py-1 transition-colors duration-150 ${
               mode === 'note'
-                ? 'bg-[#1E42A8] text-white'
+                ? 'bg-[#5b34e0] text-white'
                 : 'text-slate-700 hover:bg-slate-100'
             }`}
           >
@@ -118,7 +118,7 @@ export function InlineCommentComposer({
             onClick={() => setMode('suggestion')}
             className={`inline-flex min-h-[32px] items-center gap-1.5 rounded px-2.5 py-1 transition-colors duration-150 ${
               mode === 'suggestion'
-                ? 'bg-[#1E42A8] text-white'
+                ? 'bg-[#5b34e0] text-white'
                 : 'text-slate-700 hover:bg-slate-100'
             }`}
           >
@@ -132,7 +132,7 @@ export function InlineCommentComposer({
             onClick={() => setMode('ai')}
             className={`inline-flex min-h-[32px] items-center gap-1.5 rounded px-2.5 py-1 transition-colors duration-150 ${
               mode === 'ai'
-                ? 'bg-[#1E42A8] text-white'
+                ? 'bg-[#5b34e0] text-white'
                 : 'text-slate-700 hover:bg-slate-100'
             }`}
           >
@@ -172,7 +172,7 @@ export function InlineCommentComposer({
             autoFocus
             placeholder="Leave a note, question, or review comment for co-authors..."
             aria-label="Co-author note"
-            className="w-full rounded-md border border-slate-300 bg-white p-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1E42A8] focus:outline-none"
+            className="w-full rounded-md border border-slate-300 bg-white p-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#5b34e0] focus:outline-none"
           />
           <div className="flex items-center justify-between gap-2 pt-0.5">
             <span className="text-xs text-slate-500">
@@ -189,7 +189,7 @@ export function InlineCommentComposer({
               <button
                 type="submit"
                 disabled={!text.trim()}
-                className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-md bg-[#1E42A8] px-4 py-1.5 text-[13px] font-semibold text-white transition-colors duration-150 hover:bg-[#163282] disabled:opacity-50"
+                className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-md bg-[#5b34e0] px-4 py-1.5 text-[13px] font-semibold text-white transition-colors duration-150 hover:bg-[#163282] disabled:opacity-50"
               >
                 <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Post note</span>
@@ -218,7 +218,7 @@ export function InlineCommentComposer({
               rows={3}
               autoFocus
               aria-label="Proposed replacement text"
-              className="w-full rounded-md border border-slate-300 bg-white p-2.5 text-sm text-slate-900 focus:border-[#1E42A8] focus:outline-none"
+              className="w-full rounded-md border border-slate-300 bg-white p-2.5 text-sm text-slate-900 focus:border-[#5b34e0] focus:outline-none"
             />
           </label>
 
@@ -255,7 +255,7 @@ export function InlineCommentComposer({
             onChange={(e) => setText(e.target.value)}
             placeholder="Optional rationale for co-authors (e.g., clarify denominator or phrasing)"
             aria-label="Suggestion rationale"
-            className="min-h-[38px] w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-[#1E42A8] focus:outline-none"
+            className="min-h-[38px] w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-[#5b34e0] focus:outline-none"
           />
 
           <div className="flex items-center justify-between gap-2 pt-0.5">
@@ -300,7 +300,7 @@ export function InlineCommentComposer({
             autoFocus
             placeholder="Ask a question about this highlighted text or tell the AI Writer how to revise it..."
             aria-label="Comment or instruction for AI Writer"
-            className="w-full rounded-md border border-slate-300 bg-white p-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1E42A8] focus:outline-none"
+            className="w-full rounded-md border border-slate-300 bg-white p-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#5b34e0] focus:outline-none"
           />
 
           <div className="flex flex-wrap items-center gap-1.5">
@@ -310,7 +310,7 @@ export function InlineCommentComposer({
                 type="button"
                 disabled={loading}
                 onClick={() => setText(qp)}
-                className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-700 transition-colors duration-150 hover:border-[#1E42A8] hover:text-[#1E42A8]"
+                className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-700 transition-colors duration-150 hover:border-[#5b34e0] hover:text-[#5b34e0]"
               >
                 {qp}
               </button>
@@ -329,7 +329,7 @@ export function InlineCommentComposer({
             <button
               type="submit"
               disabled={loading || !text.trim()}
-              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md bg-[#1E42A8] px-4 py-1.5 text-[13px] font-semibold text-white transition-colors duration-150 hover:bg-[#163282] disabled:opacity-50"
+              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md bg-[#5b34e0] px-4 py-1.5 text-[13px] font-semibold text-white transition-colors duration-150 hover:bg-[#163282] disabled:opacity-50"
             >
               <Send className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{loading ? 'Asking AI Writer...' : 'Ask AI Writer'}</span>
@@ -385,7 +385,7 @@ export function InlineCommentThreadList({
                 ) : threadKind === 'note' ? (
                   <MessageSquare className="h-4 w-4 text-slate-700" aria-hidden="true" />
                 ) : (
-                  <MessageSquare className="h-4 w-4 text-[#1E42A8]" aria-hidden="true" />
+                  <MessageSquare className="h-4 w-4 text-[#5b34e0]" aria-hidden="true" />
                 )}
                 <span>
                   {threadKind === 'suggestion'
@@ -510,7 +510,7 @@ export function InlineCommentThreadList({
                                   ? 'bg-[#B91C1C] hover:bg-[#991B1B]'
                                   : threadKind === 'suggestion'
                                     ? 'bg-emerald-700 hover:bg-emerald-800'
-                                    : 'bg-[#1E42A8] hover:bg-[#163282]'
+                                    : 'bg-[#5b34e0] hover:bg-[#163282]'
                               }`}
                             >
                               {isDeletion ? (
@@ -561,7 +561,7 @@ export function InlineCommentThreadList({
                     : 'Reply on this passage or ask AI Writer...'
                 }
                 aria-label="Follow-up reply on passage"
-                className="min-h-[40px] min-w-[200px] flex-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-[#1E42A8] focus:outline-none"
+                className="min-h-[40px] min-w-[200px] flex-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-[#5b34e0] focus:outline-none"
               />
               <button
                 type="submit"
@@ -581,7 +581,7 @@ export function InlineCommentThreadList({
                     onReply(thread.id, trimmed);
                     setReplyDrafts((prev) => ({ ...prev, [thread.id]: '' }));
                   }}
-                  className="inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-md border border-blue-200 bg-blue-50/70 px-3 py-1.5 text-[13px] font-semibold text-[#1E42A8] transition-colors duration-150 hover:bg-blue-100/80 disabled:opacity-50"
+                  className="inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-md border border-blue-200 bg-blue-50/70 px-3 py-1.5 text-[13px] font-semibold text-[#5b34e0] transition-colors duration-150 hover:bg-blue-100/80 disabled:opacity-50"
                 >
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Ask AI</span>

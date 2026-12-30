@@ -27,8 +27,8 @@ export function VisualRecommendationRibbon({
     <div className='space-y-2.5'>
       <div className='flex flex-wrap items-center justify-between gap-2'>
         <div className='flex flex-wrap items-baseline gap-2'>
-          <h2 className='text-[15px] font-semibold text-[#111827]'>{heading}</h2>
-          <span className='text-[13px] text-[#6B7280]'>
+          <h2 className='text-[15px] font-semibold text-[#191247]'>{heading}</h2>
+          <span className='text-[13px] text-[#56546f]'>
             Live previews autofitted to your numbers, ordered by effectiveness
           </span>
         </div>
@@ -36,7 +36,7 @@ export function VisualRecommendationRibbon({
         <div
           role='radiogroup'
           aria-label='Visual gallery layout'
-          className='inline-flex items-center rounded-md border border-[#D1D5DB] bg-[#FAFAFA] p-0.5 text-[13px]'
+          className='inline-flex items-center rounded-md border border-[#c9c7dc] bg-[#f6f5fb] p-0.5 text-[13px]'
         >
           <button
             type='button'
@@ -44,7 +44,7 @@ export function VisualRecommendationRibbon({
             aria-checked={layoutMode === 'ribbon'}
             onClick={() => setLayoutMode('ribbon')}
             className={`min-h-[44px] rounded px-2.5 py-0.5 font-medium transition-colors duration-150 sm:min-h-[30px] ${
-              layoutMode === 'ribbon' ? 'bg-white text-[#111827] shadow-sm' : 'text-[#6B7280]'
+              layoutMode === 'ribbon' ? 'bg-white text-[#191247] shadow-sm' : 'text-[#56546f]'
             }`}
           >
             Ranked ribbon
@@ -55,7 +55,7 @@ export function VisualRecommendationRibbon({
             aria-checked={layoutMode === 'grid'}
             onClick={() => setLayoutMode('grid')}
             className={`min-h-[44px] rounded px-2.5 py-0.5 font-medium transition-colors duration-150 sm:min-h-[30px] ${
-              layoutMode === 'grid' ? 'bg-white text-[#111827] shadow-sm' : 'text-[#6B7280]'
+              layoutMode === 'grid' ? 'bg-white text-[#191247] shadow-sm' : 'text-[#56546f]'
             }`}
           >
             All {recommendations.length} visuals
@@ -79,7 +79,7 @@ export function VisualRecommendationRibbon({
               ? 'text-[#B45309]'
               : item.rank <= 2 || item.fitTier === 'best'
                 ? 'text-[#15803D]'
-                : 'text-[#6B7280]';
+                : 'text-[#56546f]';
 
           return (
             <button
@@ -97,17 +97,17 @@ export function VisualRecommendationRibbon({
                   : 'w-full'
               } ${
                 isSelected
-                  ? 'border-[#4F46E5] bg-[#EEF2FF]/55 ring-1 ring-[#4F46E5]'
-                  : 'border-[#ECEEF2] bg-white hover:border-[#C7D2FE] hover:bg-[#FAFAFA]'
+                  ? 'border-[#5b34e0] bg-[#f1effb]/55 ring-1 ring-[#5b34e0]'
+                  : 'border-[#eeedf5] bg-white hover:border-[#C7D2FE] hover:bg-[#f6f5fb]'
               }`}
             >
               <div
                 aria-hidden='true'
-                className='mb-2 flex h-[96px] w-full items-center justify-center overflow-hidden rounded-lg border border-[#ECEEF2] bg-white'
+                className='mb-2 flex h-[96px] w-full items-center justify-center overflow-hidden rounded-lg border border-[#eeedf5] bg-white'
                 dangerouslySetInnerHTML={{ __html: item.previewSvg }}
               />
 
-              <div className='text-[13px] font-semibold leading-snug text-[#111827]'>
+              <div className='text-[13px] font-semibold leading-snug text-[#191247]'>
                 {item.shortTitle}
                 {item.pro && !isPro ? ' (Pro)' : ''}
               </div>
@@ -116,7 +116,7 @@ export function VisualRecommendationRibbon({
                 {item.fitLabel}
               </div>
 
-              <div className='mt-0.5 line-clamp-2 text-[13px] leading-snug text-[#4B5563]'>
+              <div className='mt-0.5 line-clamp-2 text-[13px] leading-snug text-[#484563]'>
                 {item.messageReason}
               </div>
             </button>

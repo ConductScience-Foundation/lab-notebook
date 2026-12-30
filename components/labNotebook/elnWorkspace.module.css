@@ -653,7 +653,7 @@
     bottom: 0;
     width: min(100vw, 400px);
     z-index: 50;
-    box-shadow: -8px 0 24px rgba(17, 24, 39, 0.12);
+    box-shadow: -8px 0 24px rgba(25, 18, 71, 0.12);
   }
 
   .sheetContainer {

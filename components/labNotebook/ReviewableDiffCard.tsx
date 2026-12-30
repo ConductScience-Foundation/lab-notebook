@@ -120,14 +120,14 @@ export default function ReviewableDiffCard({
               onClick={onOpenVersionHistory}
               className="inline-flex items-center gap-1 font-medium text-slate-700 hover:text-slate-900 hover:underline"
             >
-              <GitBranch className="h-3.5 w-3.5 text-[#1E42A8]" />
+              <GitBranch className="h-3.5 w-3.5 text-[#5b34e0]" />
               <span>Diffs</span>
             </button>
           )}
           <button
             type="button"
             onClick={onUndoLastChange}
-            className="inline-flex items-center gap-1 font-semibold text-[#1E42A8] hover:underline"
+            className="inline-flex items-center gap-1 font-semibold text-[#5b34e0] hover:underline"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Undo AI change</span>
@@ -144,7 +144,7 @@ export default function ReviewableDiffCard({
     <div
       role="region"
       aria-label={`Review proposed changes for ${secLabel}`}
-      className="space-y-2.5 rounded-lg border-2 border-[#1E42A8] bg-blue-50/40 p-3 text-xs text-slate-800"
+      className="space-y-2.5 rounded-lg border-2 border-[#5b34e0] bg-blue-50/40 p-3 text-xs text-slate-800"
     >
       <div className="flex items-start justify-between gap-2">
         <div>
@@ -209,7 +209,7 @@ export default function ReviewableDiffCard({
             <button
               type="button"
               onClick={onOpenStatistician}
-              className="shrink-0 font-semibold text-[#1E42A8] hover:underline"
+              className="shrink-0 font-semibold text-[#5b34e0] hover:underline"
             >
               Open Statistician
             </button>
@@ -293,7 +293,7 @@ export default function ReviewableDiffCard({
         <button
           type="button"
           onClick={onAcceptDiff}
-          className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1 rounded-md bg-[#1E42A8] px-3 py-2 text-[13px] font-semibold text-white transition-colors duration-150 hover:bg-[#163282]"
+          className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1 rounded-md bg-[#5b34e0] px-3 py-2 text-[13px] font-semibold text-white transition-colors duration-150 hover:bg-[#163282]"
         >
           <Check className="h-4 w-4" />
           <span>Accept &amp; commit into {secLabel}</span>
