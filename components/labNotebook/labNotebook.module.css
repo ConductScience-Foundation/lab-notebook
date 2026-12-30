@@ -1,16 +1,16 @@
-/* ConductScience Lab Notebook (/notebook) — Brand System v1.15.0 + Daylight Crystal Softness */
+/* ConductScience Lab Notebook (/notebook) aligned with Conduct Fire 2.2.0 Light */
 .shell {
-  --ln-ink: #18182e;
-  --ln-ink-soft: #474762;
-  --ln-muted: #575772;
-  --ln-rail: #f4f5fb;
-  --ln-surface: #fafaf7;
-  --ln-border: #e5e4dc;
-  --ln-border-strong: #d6d3c8;
-  --ln-indigo: #5b5bd6;
-  --ln-indigo-hover: #4343b5;
-  --ln-indigo-soft: #eef0fa;
-  --ln-emerald: #0f6b4a;
+  --ln-ink: #191247;
+  --ln-ink-soft: #484563;
+  --ln-muted: #56546f;
+  --ln-rail: #f6f5fb;
+  --ln-surface: #ffffff;
+  --ln-border: #e3e2ec;
+  --ln-border-strong: #827fa0;
+  --ln-indigo: #5b34e0;
+  --ln-indigo-hover: #4825bd;
+  --ln-indigo-soft: #eae4fd;
+  --ln-emerald: #0a6b4a;
   --ln-heading: 1rem;
   --ln-body: 1rem;
   --ln-sm: 0.875rem;
