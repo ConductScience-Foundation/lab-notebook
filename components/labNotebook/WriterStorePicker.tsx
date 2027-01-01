@@ -386,7 +386,7 @@ export default function WriterStorePicker({
 
           <div className="flex items-center justify-between text-[13px] text-slate-600">
             <span className="tabular-nums">
-              {searching ? 'Searching catalog...' : `${totalMatched.toLocaleString()} matching journals`}
+              {searching ? 'Searching journals' : `${totalMatched.toLocaleString()} matching journals`}
             </span>
             <button
               type="button"
@@ -526,13 +526,13 @@ export default function WriterStorePicker({
           type="button"
           disabled={aiLoading}
           onClick={() => (isResearcherPlus ? onRestyleSection() : onOpenUpgrade())}
-          className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-md bg-[#5b34e0] px-3.5 py-2.5 text-[13px] font-semibold text-white transition-colors duration-150 hover:bg-[#4825bd] disabled:opacity-50"
+          className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full [background:var(--cf-glow)] px-3.5 py-2.5 text-[13px] font-semibold text-white transition-colors duration-150 disabled:opacity-50"
         >
           {!isResearcherPlus && <Lock className="h-4 w-4" />}
           <span>
             {effectiveDestination === 'personalized' && personalizedBrief?.name
-              ? `Review Personalized Rewrite for ${activeSectionLabel} (3u)`
-              : `Review ${selectedJournal.iconMonogram} Restyle Diff for ${activeSectionLabel} (3u)`}
+              ? `Rewrite ${activeSectionLabel} for me to review (3 Writer units)`
+              : `Rewrite ${activeSectionLabel} in ${selectedJournal.iconMonogram} style (3 Writer units)`}
           </span>
         </button>
       </div>
@@ -540,7 +540,7 @@ export default function WriterStorePicker({
       {/* Collapsible Advanced Writer, Voice, Apparatus & History Options */}
       <details className="group border-t border-slate-200 pt-2">
         <summary className="flex min-h-[36px] cursor-pointer list-none items-center justify-between text-[13px] font-medium text-slate-700 transition-colors duration-150 hover:text-slate-900">
-          <span>More writer, voice &amp; style options</span>
+          <span>More writing options</span>
           <span className="text-slate-700 transition-transform duration-150 group-open:rotate-180" aria-hidden="true">▾</span>
         </summary>
         <div className="mt-2.5 space-y-3">
@@ -575,8 +575,8 @@ export default function WriterStorePicker({
                 <FileText className="h-4 w-4 text-slate-500" />
                 <span>
                   {authorExemplars.trim()
-                    ? 'Author voice exemplar active (edit)'
-                    : 'Pin published paper excerpt (voice anchor)'}
+                    ? 'Edit the sample of your writing'
+                    : 'Add a sample of your writing'}
                 </span>
               </button>
               {exemplarOpen && (
@@ -584,7 +584,7 @@ export default function WriterStorePicker({
                   value={authorExemplars}
                   onChange={(e) => onChangeAuthorExemplars(e.target.value)}
                   rows={3}
-                  placeholder="Paste 1 to 2 paragraphs from one of your published papers to anchor sentence cadence..."
+                  placeholder="Paste one or two paragraphs from a paper you published. The rewrite follows how you write."
                   className="mt-1.5 w-full rounded-md border border-slate-300 bg-white p-2.5 text-[13px] text-slate-800 focus:border-[#5b34e0] focus:outline-none"
                 />
               )}
@@ -614,7 +614,7 @@ export default function WriterStorePicker({
           {onToggleZeroEgress && (
             <label className="flex min-h-[38px] cursor-pointer items-center justify-between gap-2 border-t border-slate-200 pt-2 text-[13px] text-slate-700">
               <span className="font-medium text-slate-800">
-                Private Writer mode (zero third-party egress)
+                Do not send my text to other companies
               </span>
               <input
                 type="checkbox"
@@ -636,8 +636,8 @@ export default function WriterStorePicker({
                 <Wand2 className="h-4 w-4" />
                 <span>
                   {effectiveDestination === 'personalized'
-                    ? 'Make Submission-Ready (Full Pass)'
-                    : `Make ${selectedJournal.iconMonogram}-Ready (Full Pass)`}
+                    ? 'Prepare the whole paper'
+                    : `Prepare the whole paper for ${selectedJournal.iconMonogram}`}
                 </span>
               </button>
             )}
@@ -649,7 +649,7 @@ export default function WriterStorePicker({
                 className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-[13px] font-medium text-slate-800 transition-colors duration-150 hover:bg-slate-50 disabled:opacity-50"
               >
                 <Globe className="h-3.5 w-3.5 text-slate-600" />
-                <span>ESL Equalize</span>
+                <span>Improve the English</span>
               </button>
               <button
                 type="button"
@@ -658,7 +658,7 @@ export default function WriterStorePicker({
                 className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-[13px] font-medium text-slate-800 transition-colors duration-150 hover:bg-slate-50 disabled:opacity-50"
               >
                 <RefreshCw className="h-3.5 w-3.5 text-slate-600" />
-                <span>Journal Pivot</span>
+                <span>Change journal</span>
               </button>
             </div>
             {onOpenVersionHistory && (
@@ -669,7 +669,7 @@ export default function WriterStorePicker({
               >
                 <GitBranch className="h-3.5 w-3.5 text-[#5b34e0]" />
                 <span className="tabular-nums">
-                  Version History &amp; Diffs{typeof commitCount === 'number' ? ` (${commitCount})` : ''}
+                  Earlier versions{typeof commitCount === 'number' ? ` (${commitCount})` : ''}
                 </span>
               </button>
             )}
@@ -734,7 +734,7 @@ export default function WriterStorePicker({
 
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-2 text-[13px] text-slate-600">
               <span className="tabular-nums font-medium text-slate-700">
-                {searching ? 'Searching catalog...' : `${totalMatched.toLocaleString()} matching journals`}
+                {searching ? 'Searching journals' : `${totalMatched.toLocaleString()} matching journals`}
               </span>
               <span>Active selection: {selectedJournal.title}</span>
             </div>

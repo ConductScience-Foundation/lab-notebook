@@ -39,9 +39,9 @@ export const HOMEPAGE_SEARCH_SCOPES: ReadonlyArray<{
 
 export function notebookActionLabelForKind(kindId: string): string {
   const k = kindId.toLowerCase();
-  if (k === 'journal-index' || k === 'journals') return 'Submit via Notebook';
-  if (k === 'papers' || k === 'articles' || k === 'preprints') return 'Open in Notebook';
-  return 'Add to Notebook Data Library';
+  if (k === 'journal-index' || k === 'journals') return 'Submit from Lab Notebook';
+  if (k === 'papers' || k === 'articles' || k === 'preprints') return 'Open in Lab Notebook';
+  return 'Save to Lab Notebook';
 }
 
 export function buildNotebookHrefFromSearchResult(

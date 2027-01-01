@@ -21,9 +21,9 @@ describe('Search -> Notebook conversion and Notebook-as-Submission readiness', (
   });
 
   it('builds tailored /notebook conversion URLs and verbs per result kind', () => {
-    expect(notebookActionLabelForKind('papers')).toBe('Open in Notebook');
-    expect(notebookActionLabelForKind('journal-index')).toBe('Submit via Notebook');
-    expect(notebookActionLabelForKind('trials')).toBe('Add to Notebook Data Library');
+    expect(notebookActionLabelForKind('papers')).toBe('Open in Lab Notebook');
+    expect(notebookActionLabelForKind('journal-index')).toBe('Submit from Lab Notebook');
+    expect(notebookActionLabelForKind('trials')).toBe('Save to Lab Notebook');
 
     const paperHref = buildNotebookHrefFromSearchResult('papers', 'Papers', {
       title: 'GLP-1 Receptor Agonists in HFpEF',
