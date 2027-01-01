@@ -8,6 +8,7 @@
  * parsing, and client-side 600-DPI PNG + SVG export.
  */
 
+import { splitDelimitedLine } from '@/lib/labNotebook/delimited';
 import {
   DEFAULT_GRAMMAR_SPEC,
   getDefaultRowsForExtendedKind,
@@ -999,7 +1000,7 @@ export function parseCsvToFigureRows(csvText: string): FigureDataRow[] {
 
   const rows: FigureDataRow[] = [];
   for (let i = 0; i < lines.length; i += 1) {
-    const parts = lines[i].split(/[,\t]/).map((p) => p.replace(/^"|"$/g, '').trim());
+    const parts = splitDelimitedLine(lines[i], lines[i].includes('\t') ? '\t' : ',').map((p) => p.trim());
     if (parts.length < 2) continue;
     const val = Number(parts[1]);
     if (!Number.isFinite(val)) continue; // skips header row automatically

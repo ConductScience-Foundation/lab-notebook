@@ -3,6 +3,7 @@ import { tableToMarkdown, type NotebookTable } from './tableEngine';
 import type { NotebookPdfSource } from './pdfExtract';
 import type { AuthorEntry } from './editorHelpers';
 import type { CryptoSealEnvelope } from '@/lib/labNotebook/cryptoSeal';
+import type { BenchBlobAttachment } from '@/lib/labNotebook/elnDomain';
 import type {
   AuthorVoiceProfile,
   PersonalizePresetId,
@@ -231,6 +232,8 @@ export interface NotebookDocument {
   linkedMentions?: LinkedMentionItem[];
   pdfSources: NotebookPdfSource[];
   attachedFigures?: AttachedFigure[];
+  /** Files kept with the entry as they came: in the account by their SHA-256, or in `inlineData` when signed out. */
+  attachments?: BenchBlobAttachment[];
   shareToken?: string;
   shareRole?: 'private' | 'coauthor' | 'commenter' | 'viewer';
   isSharedWithMe?: boolean;

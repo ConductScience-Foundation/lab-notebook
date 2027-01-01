@@ -8,7 +8,9 @@ import {
   buildNotebookDocumentFromCheckedAdd,
   checkAdd,
   isAddMessage,
+  keepFiles,
   senderName,
+  type AddedFile,
 } from '@/lib/labNotebook/addProtocol';
 import { sha256Hex } from '@/lib/labNotebook/cryptoSeal';
 
@@ -54,6 +56,117 @@ async function makeValidPayload(overrides?: Partial<Record<string, unknown>>) {
 }
 
 describe('conductscience.lab-notebook.add/1 protocol receiver', () => {
+  it('allows every ConductX workspace by its own name', () => {
+    for (const [host, name] of [
+      ['core', 'ConductX'],
+      ['archaeology', 'ConductArchaeology'],
+      ['ecology', 'ConductEcology'],
+      ['paleo', 'ConductPaleontology'],
+      ['signal', 'ConductSignal'],
+      ['water', 'ConductWater'],
+      ['zoo', 'ConductZoo'],
+      ['art', 'ConductArt'],
+      ['cloud', 'ConductCloud'],
+      ['simulation', 'ConductSimulation'],
+    ]) {
+      expect(senderName(`https://${host}.conductscience.com`, false)).toBe(name);
+      expect(senderName(`http://${host}.conductscience.com`, false)).toBeNull();
+    }
+  });
+
+  it('files a Methods paragraph and ConductIDs in Methods, not in Results', async () => {
+    const payload = await makeValidPayload();
+    const cid = 'cid:sub:04hmasw9nf6yy0938nkrkaydhc';
+    const methods = 'Heart rate was compared by condition with a paired t test.';
+    const res = await checkAdd(
+      {
+        ...payload,
+        protocol: 'conductscience.lab-notebook.add/2',
+        item: { ...payload.item, methods, conductIds: [{ label: 'Study', cid }] },
+      },
+      'https://signal.conductscience.com',
+      false
+    );
+    if (!('add' in res)) throw new Error(res.refused);
+    const { doc } = buildNotebookDocumentFromCheckedAdd(res.add, { notebookOrigin: 'https://conductscience.org' });
+    expect(doc.sections.methods).toContain(methods);
+    expect(doc.sections.methods).toContain(`Study: ${cid}`);
+    expect(doc.sections.results).not.toContain(methods);
+    expect(doc.sections.methods).not.toContain('Imported via');
+
+    for (const bad of [{ label: 'Study', cid: 'cid:sub:short' }, { label: '', cid }, 'cid']) {
+      const refused = await checkAdd(
+        { ...payload, item: { ...payload.item, conductIds: [bad] } },
+        'https://signal.conductscience.com',
+        false
+      );
+      expect('refused' in refused).toBe(true);
+    }
+    const long = await checkAdd(
+      { ...payload, item: { ...payload.item, methods: 'x'.repeat(8001) } },
+      'https://signal.conductscience.com',
+      false
+    );
+    expect('refused' in long).toBe(true);
+  });
+
+  it('shows finished results as they were sent, and invents no statistics or chart from them', async () => {
+    const payload = await makeValidPayload();
+    const groups = await makeAddFile(
+      'groups.csv',
+      'text/csv',
+      'Habitat,n,mean,sd\r\n"Cove, north",3,178.512345,10.4\r\nForest,3,219.8,13.71\r\n'
+    );
+    const long = await makeAddFile('long.csv', 'text/csv', `a,b\n${Array.from({ length: 41 }, (_, i) => `r${i},1`).join('\n')}\n`);
+    const build = async (methods?: string) => {
+      const res = await checkAdd(
+        { ...payload, item: { ...payload.item, ...(methods ? { methods } : {}) }, files: [groups, long] },
+        'https://zoo.conductscience.com',
+        false
+      );
+      if (!('add' in res)) throw new Error(res.refused);
+      return buildNotebookDocumentFromCheckedAdd(res.add, { notebookOrigin: 'https://conductscience.org' }).doc;
+    };
+    const doc = await build('Means were compared with a paired t test.');
+    expect(doc.figures).toHaveLength(0);
+    expect(doc.tables).toHaveLength(1);
+    expect(doc.tables[0].columns).toEqual(['Habitat', 'n', 'mean', 'sd']);
+    expect(doc.tables[0].rows).toEqual([
+      ['Cove, north', '3', '178.5', '10.4'],
+      ['Forest', '3', '219.8', '13.71'],
+    ]);
+    expect(doc.tables[0].footnote).toMatch(/four significant digits/);
+
+    // A raw table with no Methods is still described, and a comma inside quotes no longer splits a name in two.
+    const raw = await build();
+    expect(JSON.stringify(raw.tables[0].rows)).toContain('Cove, north');
+    expect(raw.figures[0].rows.map((r) => r.label)).toContain('Cove, north');
+  });
+
+  it('keeps every file it does not draw, and names the ones it could not keep', async () => {
+    const file = (name: string, type: string, size: number) =>
+      ({ name, type, size, sha256: name.padEnd(64, '0'), bytes: new ArrayBuffer(Math.min(size, 64)) }) as AddedFile;
+    const files = [
+      file('chart.png', 'image/png', 2000),
+      file('table.csv', 'text/csv', 2000),
+      file('big.zip', 'application/zip', 4_000_000),
+    ];
+    const names = (k: { attachments: { name: string }[] }) => k.attachments.map((a) => a.name);
+
+    const inAccount = await keepFiles(files, true, async () => 'stored');
+    expect(names(inAccount)).toEqual(['table.csv', 'big.zip']);
+    expect(inAccount.attachments.every((a) => !a.inlineData)).toBe(true);
+
+    const store = async () => 'stored' as const;
+    const signedOut = await keepFiles(files, false, store);
+    expect(names(signedOut)).toEqual(['table.csv']);
+    expect(signedOut.attachments[0].inlineData).toMatch(/^data:text\/csv;base64,/);
+    expect(signedOut.notKept).toEqual([{ name: 'big.zip', reason: expect.stringMatching(/Sign in/) }]);
+
+    const failed = await keepFiles(files, true, async () => 'failed');
+    expect(failed.notKept.map((f) => f.name)).toEqual(['big.zip']);
+  });
+
   it('allows the eight ConductScience origins (including Replicate) and rejects unknown origins', () => {
     expect(senderName('https://conductscience.com', false)).toBe('ConductScience');
     expect(senderName('https://www.conductscience.com', false)).toBe('ConductScience');

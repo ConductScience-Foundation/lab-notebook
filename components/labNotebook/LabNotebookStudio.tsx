@@ -134,6 +134,8 @@ import {
   importUniversalManuscriptFile,
 } from '@/lib/labNotebook/importManuscriptFile';
 import { consumePendingNotebookHandoff } from '@/lib/labNotebook/addProtocol';
+import { notStoredReason, storeNotebookFile } from '@/lib/labNotebook/blobStore';
+import EntryFiles from './EntryFiles';
 import {
   createChainedSeal,
   shortFingerprint,
@@ -4684,9 +4686,13 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
       return next;
     });
     if (typeof window !== 'undefined' && window.location.pathname.includes('notebook')) {
-      const fd = new FormData();
-      fd.append('file', new Blob([new Uint8Array(bytes)], { type: mediaType }), fileName);
-      await fetch('/api/notebook/blobs', { method: 'POST', body: fd }).catch(() => null);
+      const outcome = await storeNotebookFile({ bytes, sha256, name: fileName, mediaType });
+      if (outcome !== 'stored') {
+        dispatch({
+          type: 'setBanner',
+          text: `${fileName} is only open in this tab. ${notStoredReason(outcome)}`,
+        });
+      }
     }
   };
 
@@ -8338,6 +8344,7 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
                                 </a>
                               </div>
                             )}
+                            <EntryFiles files={doc.attachments ?? []} />
                             {attachedFigures.length > 0 && (
                               <div className={styles.embeddedFigureList}>
                                 {attachedFigures.map((fig, idx) => (

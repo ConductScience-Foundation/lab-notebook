@@ -1,5 +1,8 @@
 /**
- * Cross-app Add to Lab Notebook receiver protocol (`conductscience.lab-notebook.add/1`).
+ * Cross-app Add to Lab Notebook receiver protocol (`conductscience.lab-notebook.add/1` and `/2`).
+ *
+ * `/2` adds two optional fields to the item: `methods`, a Methods paragraph that goes in the entry's Methods section,
+ * and `conductIds`, the records it came from. An item without them is filed the way `/1` always was.
  *
  * Ported from pub-ELN `src/lab-notebook/add/add-protocol.ts` into `conductscience.org/notebook`.
  * One of our web apps opens `https://conductscience.org/notebook/add` on a user click with
@@ -27,6 +30,13 @@ import {
   parseBehavioralCsv,
 } from '@/lib/labNotebook/behavioralCsvImporter';
 import { sha256Hex } from '@/lib/labNotebook/cryptoSeal';
+import { splitDelimitedLine } from '@/lib/labNotebook/delimited';
+import { formatByteSize } from '@/lib/labNotebook/formatByteSize';
+import { bytesToBase64, notStoredReason, type StoreOutcome } from '@/lib/labNotebook/blobStore';
+import { detectAttachmentPreviewKind } from '@/lib/labNotebook/blobPreviewEngine';
+import type { BenchBlobAttachment } from '@/lib/labNotebook/elnDomain';
+
+export { formatByteSize };
 
 export const ADD_PROTOCOL = 'conductscience.lab-notebook.add/1' as const;
 export const ADD_PROTOCOL_V2 = 'conductscience.lab-notebook.add/2' as const;
@@ -45,6 +55,17 @@ export const ADD_PROTOCOL_SENDERS: ReadonlyMap<string, string> = new Map([
   ['https://os.conductscience.com', 'Conductor OS'],
   ['https://commons.conductscience.com', 'ConductCommons'],
   ['https://replicate.conductscience.com', 'ConductScience Replicate'],
+  ['https://simulation.conductscience.com', 'ConductSimulation'],
+  // The ConductX workspaces: one address per field. Its list is `FIELD_SLUGS` and `SUBDOMAINS` in ShuhanCS/conductx.
+  ['https://core.conductscience.com', 'ConductX'],
+  ['https://archaeology.conductscience.com', 'ConductArchaeology'],
+  ['https://ecology.conductscience.com', 'ConductEcology'],
+  ['https://paleo.conductscience.com', 'ConductPaleontology'],
+  ['https://signal.conductscience.com', 'ConductSignal'],
+  ['https://water.conductscience.com', 'ConductWater'],
+  ['https://zoo.conductscience.com', 'ConductZoo'],
+  ['https://art.conductscience.com', 'ConductArt'],
+  ['https://cloud.conductscience.com', 'ConductCloud'],
 ]);
 
 const LOCAL_ORIGIN = /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d{1,5})?$/;
@@ -54,6 +75,13 @@ export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const MAX_TITLE = 200;
 const MAX_SUMMARY = 2000;
 const MAX_MARKDOWN = 20_000;
+const MAX_METHODS = 8_000;
+const MAX_IDS = 12;
+/** Images up to this size are drawn in the entry. Every other file is kept as an attachment. */
+const MAX_DRAWN_IMAGE_BYTES = 3 * 1024 * 1024;
+/** What a signed-out browser can hold for one entry. */
+const MAX_INLINE_BYTES = 1_500_000;
+const CONDUCT_ID = /^cid:(?:sub|grp|mat|dev|loc|def|run|obj|p|blind|pub):[0-9a-hjkmnp-tv-z]{26}$/;
 
 export const ALLOWED_ADD_TYPES: Readonly<Record<string, readonly string[]>> = {
   'text/html': ['.html', '.htm'],
@@ -83,6 +111,10 @@ export interface AddItem {
   kind: string;
   summary: string;
   markdown?: string;
+  /** `/2`: the Methods paragraph, as plain text. */
+  methods?: string;
+  /** `/2`: the ConductIDs of the study, run, instruments and so on, each with the word a reader knows it by. */
+  conductIds?: { label: string; cid: string }[];
   sourceUrl: string;
   createdAt: string;
   instrumentPassport?: Record<string, unknown>;
@@ -120,13 +152,6 @@ function takesLocalApps(): boolean {
     return LOCAL_ORIGIN.test(window.location.origin);
   }
   return false;
-}
-
-/** Formats byte size cleanly for user-facing file summaries. */
-export function formatByteSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 /**
@@ -244,6 +269,26 @@ export async function checkAdd(
     if (normalized) markdown = normalized;
   }
 
+  let methods: string | undefined;
+  if (item?.methods !== undefined) {
+    const checkedMethods = checkedText(item.methods, MAX_METHODS);
+    if (checkedMethods === null) return { refused: 'The Methods text exceeds 8,000 characters.' };
+    methods = checkedMethods.replace(/\r\n?/g, '\n').trim() || undefined;
+  }
+
+  const conductIds: { label: string; cid: string }[] = [];
+  if (item?.conductIds !== undefined) {
+    if (!Array.isArray(item.conductIds) || item.conductIds.length > MAX_IDS) {
+      return { refused: 'The item lists its ConductIDs in a form the notebook cannot read.' };
+    }
+    for (const entry of item.conductIds) {
+      const label = isRecord(entry) ? checkedText(entry.label, 60)?.trim() : '';
+      const cid = isRecord(entry) && typeof entry.cid === 'string' ? entry.cid : '';
+      if (!label || !CONDUCT_ID.test(cid)) return { refused: 'The item carries a ConductID that is not valid.' };
+      conductIds.push({ label, cid });
+    }
+  }
+
   const sourceUrl = checkedSourceUrl(item?.sourceUrl, local);
   if (sourceUrl === null) return { refused: 'The item source URL must use HTTPS.' };
 
@@ -283,6 +328,8 @@ export async function checkAdd(
         kind,
         summary: summary.replace(/\r\n?/g, '\n'),
         ...(markdown !== undefined ? { markdown } : {}),
+        ...(methods ? { methods } : {}),
+        ...(conductIds.length ? { conductIds } : {}),
         ...(instrumentPassport ? { instrumentPassport } : {}),
         sourceUrl,
         createdAt,
@@ -293,14 +340,85 @@ export async function checkAdd(
 }
 
 function arrayBufferToDataUrl(buffer: ArrayBuffer, mime: string): string {
-  const bytes = new Uint8Array(buffer);
-  let binary = '';
-  const chunk = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunk) {
-    const slice = bytes.subarray(i, Math.min(i + chunk, bytes.length));
-    binary += String.fromCharCode(...slice);
+  return `data:${mime};base64,${bytesToBase64(new Uint8Array(buffer))}`;
+}
+
+/** Whether the entry draws this file as a figure, so the file itself is already in it. */
+export const isDrawnInEntry = (file: AddedFile) =>
+  file.type === 'image/png' && file.size <= MAX_DRAWN_IMAGE_BYTES;
+
+export interface KeptFiles {
+  attachments: BenchBlobAttachment[];
+  notKept: { name: string; reason: string }[];
+}
+
+/** A table wider or longer than this stays a file, where it can be read in full. */
+const MAX_SENT_COLUMNS = 8;
+const MAX_SENT_ROWS = 40;
+
+/** A finished table, shown as it was sent. Null when it is too big to read in an entry. */
+function tableAsSent(fileName: string, text: string, delimiter: string, number: number): NotebookTable | null {
+  const [columns, ...body] = text
+    .split(/\r\n?|\n/)
+    .filter((line) => line.trim())
+    .map((line) => splitDelimitedLine(line, delimiter).map((cell) => cell.trim()));
+  if (!columns || body.length === 0 || columns.length > MAX_SENT_COLUMNS || body.length > MAX_SENT_ROWS) return null;
+  let rounded = false;
+  const rows = body.map((row) =>
+    row.map((cell) => {
+      if (!/^-?\d+\.\d+(?:e-?\d+)?$/i.test(cell)) return cell;
+      const short = String(Number(Number(cell).toPrecision(4)));
+      if (Number(short) !== Number(cell)) rounded = true;
+      return short;
+    })
+  );
+  return {
+    id: `tbl-${Date.now()}-${number}`,
+    number,
+    title: `Table ${number}. ${fileName}`,
+    caption: '',
+    columns,
+    rows,
+    footnote: rounded ? 'Numbers are rounded to four significant digits. The file has them in full.' : '',
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+/**
+ * Keeps every file the entry does not draw. Signed in, files go to the account. Signed out, small ones stay inside the
+ * entry in this browser. A file that could not be kept is named, with the reason.
+ */
+export async function keepFiles(
+  files: readonly AddedFile[],
+  signedIn: boolean,
+  store: (file: { bytes: Uint8Array; sha256: string; name: string; mediaType: string }) => Promise<StoreOutcome>
+): Promise<KeptFiles> {
+  const attachments: BenchBlobAttachment[] = [];
+  const notKept: KeptFiles['notKept'] = [];
+  let room = MAX_INLINE_BYTES;
+  for (const file of files) {
+    if (isDrawnInEntry(file)) continue;
+    const outcome = signedIn
+      ? await store({ bytes: new Uint8Array(file.bytes), sha256: file.sha256, name: file.name, mediaType: file.type })
+      : 'signed-out';
+    const inline = outcome !== 'stored' && file.size <= room;
+    if (outcome !== 'stored' && !inline) {
+      notKept.push({ name: file.name, reason: notStoredReason(outcome) });
+      continue;
+    }
+    if (inline) room -= file.size;
+    attachments.push({
+      id: `att-${file.sha256.slice(0, 10)}-${attachments.length + 1}`,
+      sha256: file.sha256,
+      name: file.name,
+      mediaType: file.type,
+      byteSize: file.size,
+      previewKind: detectAttachmentPreviewKind(file.name, file.type),
+      uploadedAt: new Date().toISOString(),
+      ...(inline ? { inlineData: arrayBufferToDataUrl(file.bytes, file.type) } : {}),
+    });
   }
-  return `data:${mime};base64,${btoa(binary)}`;
+  return { attachments, notKept };
 }
 
 /**
@@ -308,7 +426,7 @@ function arrayBufferToDataUrl(buffer: ArrayBuffer, mime: string): string {
  */
 export function buildNotebookDocumentFromCheckedAdd(
   checked: CheckedAdd,
-  opts?: { defaultAuthor?: string; isSignedIn?: boolean; notebookOrigin?: string }
+  opts?: { defaultAuthor?: string; isSignedIn?: boolean; notebookOrigin?: string; kept?: KeptFiles }
 ): { doc: NotebookDocument; entryUrl: string } {
   const entryId = `add-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const decoder = new TextDecoder('utf-8');
@@ -323,7 +441,7 @@ export function buildNotebookDocumentFromCheckedAdd(
       `- ${file.name} (${file.type}, ${formatByteSize(file.size)}, SHA-256: ${file.sha256})`
     );
 
-    if (file.type === 'image/png' && file.size <= 3 * 1024 * 1024 && typeof btoa === 'function') {
+    if (isDrawnInEntry(file) && typeof btoa === 'function') {
       attachedFigures.push({
         id: `add-fig-${attachedFigures.length + 1}`,
         label: `Figure ${attachedFigures.length + 1}: ${file.name}`,
@@ -335,6 +453,13 @@ export function buildNotebookDocumentFromCheckedAdd(
     } else if (file.type === 'text/csv' || file.type === 'text/tab-separated-values') {
       const delim = file.type === 'text/tab-separated-values' ? '\t' : ',';
       const csvText = decoder.decode(new Uint8Array(file.bytes));
+      // Results that come with their Methods are finished. Describing them again would average averages, and a chart
+      // guessed from them could show a group's size as its value.
+      if (checked.item.methods) {
+        const table = tableAsSent(file.name, csvText, delim, tables.length + 1);
+        if (table) tables.push(table);
+        continue;
+      }
       const behavioralFormat = detectBehavioralCsvFormat(csvText);
       if (behavioralFormat !== 'unknown') {
         try {
@@ -352,7 +477,7 @@ export function buildNotebookDocumentFromCheckedAdd(
           .map((l) => l.trim())
           .filter(Boolean);
         if (lines.length >= 2) {
-          const matrix = lines.slice(0, 300).map((l) => l.split(delim).map((c) => c.trim()));
+          const matrix = lines.slice(0, 300).map((l) => splitDelimitedLine(l, delim).map((c) => c.trim()));
           const tbl = summarizeMatrixToTable1(matrix[0], matrix.slice(1), checked.item.title, tables.length + 1);
           tbl.title = `Table ${tables.length + 1}. ${file.name}`;
           tables.push(tbl);
@@ -392,14 +517,21 @@ export function buildNotebookDocumentFromCheckedAdd(
     }
   }
 
-  const methodsNotes = [
+  // Written out, not linked: the ID of a private record opens a "No public record" page.
+  const idLines = (checked.item.conductIds ?? []).map(({ label, cid }) => `${label}: ${cid}`);
+  const importRecord = [
     `Imported via ConductScience Add to Lab Notebook (${ADD_PROTOCOL_V2}) from ${checked.sender}.`,
     `Record kind: ${checked.item.kind}. Source: ${checked.item.sourceUrl}. Recorded at: ${checked.item.createdAt}.`,
     ...passportLines,
     '',
-    'Verified attachments:',
+    'Files received, each matched to its SHA-256:',
     ...fileManifestLines,
   ].join('\n');
+
+  // A Methods paragraph stands on its own. Where the entry came from is in its source link and its list of files.
+  const methodsNotes = checked.item.methods
+    ? [checked.item.methods, ...(idLines.length ? ['', 'Record identifiers', ...idLines] : []), ...passportLines].join('\n')
+    : [importRecord, ...(idLines.length ? ['', ...idLines] : [])].join('\n');
 
   const resultsNotes = [checked.item.summary, checked.item.markdown || ''].filter(Boolean).join('\n\n');
 
@@ -433,6 +565,7 @@ export function buildNotebookDocumentFromCheckedAdd(
   doc.tables = tables;
   doc.figures = figures;
   doc.format = 'brief-report';
+  if (opts?.kept?.attachments.length) doc.attachments = opts.kept.attachments;
 
   const baseOrigin = (
     opts?.notebookOrigin ||
@@ -447,13 +580,18 @@ export function buildNotebookDocumentFromCheckedAdd(
 /**
  * Persists a newly received document into Lab Notebook local storage AND sessionStorage handoff
  * so `LabNotebookStudio` opens it immediately whether navigated in-window or in a new tab.
+ *
+ * Returns whether the entry is now in this browser's storage. A full browser drops it without an error, so the
+ * answer comes from reading it back.
  */
-export function persistPendingNotebookHandoff(handoff: PendingAddHandoff): void {
-  if (typeof window === 'undefined') return;
+export function persistPendingNotebookHandoff(handoff: PendingAddHandoff): boolean {
+  if (typeof window === 'undefined') return false;
+  let kept = false;
   try {
     const existing = loadStoredDocuments();
     const deduped = [handoff.document, ...existing.filter((d) => d.id !== handoff.document.id)];
     saveStoredDocuments(deduped);
+    kept = loadStoredDocuments().some((d) => d.id === handoff.document.id);
   } catch {
     // Ignore storage quota errors in restricted sandboxes.
   }
@@ -462,6 +600,7 @@ export function persistPendingNotebookHandoff(handoff: PendingAddHandoff): void 
   } catch {
     // Ignore sessionStorage restrictions.
   }
+  return kept;
 }
 
 /**

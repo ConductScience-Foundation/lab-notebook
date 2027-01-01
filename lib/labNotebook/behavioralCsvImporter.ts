@@ -12,6 +12,7 @@
  *   displacement/speed summary.
  */
 
+import { splitDelimitedLine } from '@/lib/labNotebook/delimited';
 import {
   buildDocumentFromSeed,
   type NotebookDocument,
@@ -47,30 +48,6 @@ const DLC_LIKELIHOOD_THRESHOLD = 0.6;
 
 function normalizeNewlines(raw: string): string {
   return raw.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
-}
-
-function splitDelimitedLine(line: string, delimiter: string): string[] {
-  const cells: string[] = [];
-  let cur = '';
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i += 1) {
-    const ch = line[i];
-    if (ch === '"') {
-      if (inQuotes && line[i + 1] === '"') {
-        cur += '"';
-        i += 1;
-      } else {
-        inQuotes = !inQuotes;
-      }
-    } else if (ch === delimiter && !inQuotes) {
-      cells.push(cur.trim());
-      cur = '';
-    } else {
-      cur += ch;
-    }
-  }
-  cells.push(cur.trim());
-  return cells;
 }
 
 function detectDelimiter(sampleLines: string[]): string {
