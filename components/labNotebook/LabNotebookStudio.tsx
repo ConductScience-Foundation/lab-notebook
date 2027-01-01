@@ -2567,6 +2567,9 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
           text: 'Welcome to ConductScience Lab Notebook Pro! All Pro AI, Figure Studio, and export features are unlocked.',
         });
       }
+      // /pricing sends a person here with the plan they chose.
+      const plan = qs.get('plan');
+      if (plan === 'pro' || plan === 'researcher_plus') setUpgradeModalState({ feature: '', requiredTier: plan });
       const shareToken = seed.preferredShareToken || qs.get('share');
       const inviteToken = qs.get('invite')?.trim() || undefined;
       if (shareToken) {

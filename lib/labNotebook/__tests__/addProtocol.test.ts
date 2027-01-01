@@ -56,7 +56,7 @@ async function makeValidPayload(overrides?: Partial<Record<string, unknown>>) {
 }
 
 describe('conductscience.lab-notebook.add/1 protocol receiver', () => {
-  it('allows every ConductX workspace by its own name', () => {
+  it('allows every ConductX workspace, Simulation and Atlas by its own name', () => {
     for (const [host, name] of [
       ['core', 'ConductX'],
       ['archaeology', 'ConductArchaeology'],
@@ -68,6 +68,7 @@ describe('conductscience.lab-notebook.add/1 protocol receiver', () => {
       ['art', 'ConductArt'],
       ['cloud', 'ConductCloud'],
       ['simulation', 'ConductSimulation'],
+      ['atlas', 'ConductAtlas'],
     ]) {
       expect(senderName(`https://${host}.conductscience.com`, false)).toBe(name);
       expect(senderName(`http://${host}.conductscience.com`, false)).toBeNull();

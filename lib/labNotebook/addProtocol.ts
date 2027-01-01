@@ -56,6 +56,7 @@ export const ADD_PROTOCOL_SENDERS: ReadonlyMap<string, string> = new Map([
   ['https://commons.conductscience.com', 'ConductCommons'],
   ['https://replicate.conductscience.com', 'ConductScience Replicate'],
   ['https://simulation.conductscience.com', 'ConductSimulation'],
+  ['https://atlas.conductscience.com', 'ConductAtlas'],
   // The ConductX workspaces: one address per field. Its list is `FIELD_SLUGS` and `SUBDOMAINS` in ShuhanCS/conductx.
   ['https://core.conductscience.com', 'ConductX'],
   ['https://archaeology.conductscience.com', 'ConductArchaeology'],

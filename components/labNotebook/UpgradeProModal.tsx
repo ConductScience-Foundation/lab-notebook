@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { NOTEBOOK_LIMITS } from '@/lib/labNotebook/planLimits';
 import styles from './labNotebook.module.css';
 
 export type PlanTierCode = 'free' | 'pro' | 'researcher_plus';
@@ -225,8 +226,8 @@ export function UpgradeProModal({
                   <h3 className={styles.subTitle}>Free ($0 forever)</h3>
                   <ul className={styles.proList}>
                     <li>Full 6-section manuscript editor &amp; PRISMA/STROBE checklists</li>
-                    <li>10 standard AI writing actions / day (60 / month)</li>
-                    <li>5 Statistician draft audits / month &amp; 2 cloud manuscripts</li>
+                    <li>{NOTEBOOK_LIMITS.free.aiPerDay} standard AI writing actions / day ({NOTEBOOK_LIMITS.free.ai} / month)</li>
+                    <li>{NOTEBOOK_LIMITS.free.statistics} Statistician draft audits / month &amp; {NOTEBOOK_LIMITS.free.papers} cloud manuscripts</li>
                     <li>Forest, Raincloud, PRISMA 2020, Bar &amp; Line vector SVG figures</li>
                     <li>1 Table 1 + Markdown export + $0 JAMSA/CSJ &amp; Preprint submit</li>
                   </ul>
@@ -249,11 +250,11 @@ export function UpgradeProModal({
                     {interval === 'annual' ? proPrices.annual.label : proPrices.monthly.label}
                   </p>
                   <ul className={styles.proList}>
-                    <li>300 standard AI actions &amp; 20 Deep Copyedits / month</li>
+                    <li>{NOTEBOOK_LIMITS.pro.ai} standard AI actions &amp; {NOTEBOOK_LIMITS.pro.copyedits} Deep Copyedits / month</li>
                     <li>Unlimited cloud manuscripts, version_rev sync &amp; share links</li>
                     <li>ConductViz Pro (KM + At-Risk, ROC, DCA, UpSet, Sankey, 3D Simplex, 600-DPI)</li>
                     <li>Full + Double-Blind .docx, LaTeX (.tex + .bib) &amp; .zip bundles</li>
-                    <li>250 Citation Registry &amp; Retraction Watch checks / month</li>
+                    <li>{NOTEBOOK_LIMITS.pro.citations} Citation Registry &amp; Retraction Watch checks / month</li>
                   </ul>
                   <div className={styles.tierAction}>
                     {isPro ? (
@@ -299,11 +300,11 @@ export function UpgradeProModal({
                     {interval === 'annual' ? plusPrices.annual.label : plusPrices.monthly.label}
                   </p>
                   <ul className={styles.proList}>
-                    <li>36,649-Journal x 9-Piece-Type Writer Store (250 Writer Units / mo)</li>
-                    <li>40 Deep Copyedits, ESL Register Equalizer &amp; 1-click Journal Pivot</li>
-                    <li>100 Statistician cohort runs / mo + reproducible scipy .py export</li>
+                    <li>36,649-Journal x 9-Piece-Type Writer Store ({NOTEBOOK_LIMITS.researcher_plus.writer} Writer Units / mo)</li>
+                    <li>{NOTEBOOK_LIMITS.researcher_plus.copyedits} Deep Copyedits, ESL Register Equalizer &amp; 1-click Journal Pivot</li>
+                    <li>{NOTEBOOK_LIMITS.researcher_plus.statistics} Statistician cohort runs / mo + reproducible scipy .py export</li>
                     <li>Per-journal formatting rules and author voice matching</li>
-                    <li>30 Deep AI Claim-to-Source Faithfulness audits / month</li>
+                    <li>{NOTEBOOK_LIMITS.researcher_plus.claims} Deep AI Claim-to-Source Faithfulness audits / month</li>
                   </ul>
                   <div className={styles.tierAction}>
                     {billing.signedIn ? (
