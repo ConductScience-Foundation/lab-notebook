@@ -2872,9 +2872,14 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
     }
   }, [doc]);
 
-  // Auto-save documents to localStorage on change.
+  // Auto-save documents to localStorage on change. It says so once when the browser has no room.
+  const storageFullSaid = useRef(false);
   useEffect(() => {
-    saveStoredDocuments(state.documents);
+    const kept = saveStoredDocuments(state.documents);
+    if (!kept && !storageFullSaid.current) {
+      dispatch({ type: 'setBanner', text: 'This browser has no room left, so your last changes are not kept here. Sign in to keep them in your account, or export your work.' });
+    }
+    storageFullSaid.current = !kept;
   }, [state.documents]);
 
   // Close the topbar Tools dropdown on outside click or Escape.

@@ -636,12 +636,14 @@ export function loadStoredDocuments(): NotebookDocument[] {
   }
 }
 
-export function saveStoredDocuments(docs: NotebookDocument[]): void {
-  if (typeof window === 'undefined') return;
+/** Keeps every document. Answers false when this browser has no room, and then what was stored before is still there. */
+export function saveStoredDocuments(docs: NotebookDocument[]): boolean {
+  if (typeof window === 'undefined') return false;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(docs.slice(0, 25)));
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(docs));
+    return true;
   } catch {
-    // Ignore storage quota restrictions.
+    return false;
   }
 }
 
