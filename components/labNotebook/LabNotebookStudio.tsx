@@ -3337,11 +3337,10 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
           }
         }
       } catch {
-        // Ignore network errors and use clean fallback.
+        // The same words as any other answer that did not come.
       }
-      return {
-        text: `Draft continuation for ${SECTION_LABELS[section]} aligned with ${doc.checklistName} reporting standards for "${doc.title}".`,
-      };
+      dispatch({ type: 'setBanner', text: 'The AI is not available right now. Your draft was not changed. Try again in a few minutes.' });
+      return null;
     },
     [doc, openUpgradeModal, selectedImprint, state.chatMessages, styleDna]
   );
@@ -3637,12 +3636,10 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
         writerPieceType: activeWriterPiece,
       });
       setCommentLoading(false);
-
-      const aiReply =
-        res?.inlineComment?.reply ||
-        res?.text ||
-        `Reviewed passage against ${selectedImprint.title} house style while locking reported numbers and citations.`;
-      const proposed = res?.inlineComment?.proposedReplacement ?? null;
+      // No reply: the page has said why, and the comment stays open to send again.
+      const aiReply = res?.inlineComment?.reply || res?.text;
+      if (!res || !aiReply) return;
+      const proposed = res.inlineComment?.proposedReplacement ?? null;
 
       const newThread: InlineWriterComment = {
         id: `ic-${Date.now()}`,
@@ -3703,13 +3700,11 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
         threadHistory,
       });
       setCommentReplyLoadingId(null);
+      const aiReply = res?.inlineComment?.reply || res?.text;
+      if (!res || !aiReply) return;
 
       const nowIso = new Date().toISOString();
-      const aiReply =
-        res?.inlineComment?.reply ||
-        res?.text ||
-        `Updated suggestion for ${selectedImprint.title} house style.`;
-      const proposed = res?.inlineComment?.proposedReplacement ?? null;
+      const proposed = res.inlineComment?.proposedReplacement ?? null;
 
       const updated = existing.map((c) =>
         c.id === commentId
@@ -3988,6 +3983,8 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
           }
         );
 
+        // The page has said why. What was not rewritten stays as it was.
+        if (!res) break;
         if (res?.engineLabel) lastEngine = res.engineLabel;
         if (res?.text && res.text.trim().length > 20) {
           const check = res.verification || verifyClientDiffFallback(priorSections[sec], res.text);
@@ -4002,6 +3999,12 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
         } else {
           preservedCount += 1;
         }
+      }
+
+      if (acceptedCount === 0) {
+        setStoryRewriteProgress({ active: false, angleLabel: '', currentSection: null, completedCount: 0, totalCount: targetSections.length, statusMessage: '' });
+        if (preservedCount > 0) dispatch({ type: 'setBanner', text: 'Nothing was rewritten: each new version lost a citation or was too short. Your paper was not changed.' });
+        return;
       }
 
       const nextTitle =
@@ -4141,12 +4144,9 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
           writerPieceType: 'cover-letter',
         }
       );
-      return (
-        letter ||
-        `Dear Editors of ${journal.name},\n\nWe are pleased to submit "${doc.title}" for consideration.`
-      );
+      return letter ?? '';
     },
-    [callAi, doc.title]
+    [callAi]
   );
 
   const handleRunPeerReview = useCallback(async () => {
@@ -4164,7 +4164,7 @@ export function LabNotebookStudio({ seed }: { seed: InitialNotebookSeed }) {
     );
     dispatch({
       type: 'setReviewResult',
-      text: critique || 'Unable to generate review right now.',
+      text: critique || 'The AI is not available right now, so there is no review. Try again in a few minutes.',
       loading: false,
     });
   }, [callAi, doc, isPro, openProModal]);

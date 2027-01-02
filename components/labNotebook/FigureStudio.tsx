@@ -544,6 +544,9 @@ export function FigureStudio({
               'No numeric values matched that prompt in your manuscript yet. Add numbers to Results or upload a CSV.'
           );
         }
+      } else {
+        const said = (await res.json().catch(() => null)) as { error?: string } | null;
+        setNotice(said?.error || 'The AI is not available right now. Your figure was not changed. Try again in a few minutes.');
       }
     } catch {
       setNotice('Could not reach the AI Figure Builder. Check your connection or upload a CSV directly.');

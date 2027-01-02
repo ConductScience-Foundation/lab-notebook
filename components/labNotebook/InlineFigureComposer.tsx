@@ -453,6 +453,13 @@ export function InlineFigureComposer({
         } else {
           setSourceLabel(data.text || 'Add quantitative values to your manuscript or paste CSV rows above.');
         }
+      } else if (localParsed.hasRealNumbers && localParsed.rows.length > 0) {
+        // The numbers the person typed need no AI.
+        setDraft((prev) => ({ ...prev, kind: localParsed.suggestedKind, rows: localParsed.rows }));
+        setSourceLabel(localParsed.summary);
+      } else {
+        const said = (await res.json().catch(() => null)) as { error?: string } | null;
+        setSourceLabel(said?.error || 'The AI is not available right now. Your figure was not changed. Try again in a few minutes.');
       }
     } catch {
       if (localParsed.hasRealNumbers && localParsed.rows.length > 0) {
